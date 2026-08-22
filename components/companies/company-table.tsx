@@ -21,6 +21,7 @@ import {
   ArrowRight,
   Building2,
   ExternalLink,
+  Filter,
   Globe,
   Mail,
   MapPin,
@@ -41,6 +42,7 @@ export function CompanyTable({ companies, total, offset, pageSize }: CompanyTabl
   const router = useRouter();
   const searchParams = useSearchParams();
   const [selectedRowIds, setSelectedRowIds] = useState<Set<string>>(new Set());
+  const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
 
   const updateParams = useCallback(
     (updates: Record<string, string>, resetOffset = true) => {
@@ -57,7 +59,14 @@ export function CompanyTable({ companies, total, offset, pageSize }: CompanyTabl
 
   const clearAll = () => router.push("/companies");
   const currentSearch = searchParams.get("search") || "";
-  const hasSearch = !!currentSearch;
+  const currentCreatedFrom = searchParams.get("created_from") || "";
+  const currentCreatedTo = searchParams.get("created_to") || "";
+
+  const activeFiltersCount = [
+    currentSearch,
+    currentCreatedFrom,
+    currentCreatedTo,
+  ].filter(Boolean).length;
 
   const isAllSelected = companies.length > 0 && selectedRowIds.size === companies.length;
 
@@ -78,17 +87,18 @@ export function CompanyTable({ companies, total, offset, pageSize }: CompanyTabl
 
   return (
     <div className="space-y-4">
-      {/* ── Standardized Search & Filter Toolbar ── */}
+      {/* ── Standardized Toolbar ── */}
       <div className="rounded-xl border border-border/70 bg-card p-4 space-y-3.5 shadow-2xs">
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            const fd = new FormData(e.currentTarget);
-            updateParams({ search: fd.get("search") as string });
-          }}
-          className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3"
-        >
-          <div className="relative flex-1">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          {/* Search Bar */}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              const fd = new FormData(e.currentTarget);
+              updateParams({ search: fd.get("search") as string });
+            }}
+            className="relative flex-1"
+          >
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               name="search"
@@ -96,26 +106,63 @@ export function CompanyTable({ companies, total, offset, pageSize }: CompanyTabl
               defaultValue={currentSearch}
               className="pl-9 h-9 text-sm bg-background border-border/60"
             />
-          </div>
+          </form>
 
-          <div className="flex items-center gap-2">
-            <Button type="submit" size="sm" variant="secondary" className="h-9 text-xs font-medium shrink-0">
-              Search
-            </Button>
-
-            {hasSearch && (
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={clearAll}
-                className="h-9 text-xs text-muted-foreground hover:text-foreground shrink-0"
-              >
-                <X className="h-3.5 w-3.5 mr-1" /> Clear
-              </Button>
+          {/* Filter toggle button */}
+          <Button
+            type="button"
+            variant={showAdvancedFilters || activeFiltersCount > 0 ? "secondary" : "outline"}
+            size="sm"
+            onClick={() => setShowAdvancedFilters(!showAdvancedFilters)}
+            className="h-9 text-xs font-medium gap-1.5 shrink-0"
+          >
+            <Filter className="h-3.5 w-3.5" />
+            <span>Filters</span>
+            {activeFiltersCount > 0 && (
+              <span className="ml-1 rounded-full bg-primary px-1.5 py-0.2 text-[10px] font-semibold text-primary-foreground">
+                {activeFiltersCount}
+              </span>
             )}
+          </Button>
+
+          {/* Clear button */}
+          {activeFiltersCount > 0 && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={clearAll}
+              className="h-9 text-xs text-muted-foreground hover:text-foreground shrink-0"
+            >
+              <X className="h-3.5 w-3.5 mr-1" /> Clear
+            </Button>
+          )}
+        </div>
+
+        {/* Consolidated Filters Drawer */}
+        {showAdvancedFilters && (
+          <div className="pt-3 border-t border-border/50 grid grid-cols-1 sm:grid-cols-2 gap-3 animate-in fade-in slide-in-from-top-1 duration-150">
+            <div className="space-y-1">
+              <Label className="text-xs text-muted-foreground">Added From Date</Label>
+              <Input
+                type="date"
+                className="h-9 text-xs bg-background"
+                value={currentCreatedFrom}
+                onChange={(e) => updateParams({ created_from: e.target.value })}
+              />
+            </div>
+
+            <div className="space-y-1">
+              <Label className="text-xs text-muted-foreground">Added To Date</Label>
+              <Input
+                type="date"
+                className="h-9 text-xs bg-background"
+                value={currentCreatedTo}
+                onChange={(e) => updateParams({ created_to: e.target.value })}
+              />
+            </div>
           </div>
-        </form>
+        )}
       </div>
 
       {/* Selected feedback */}
@@ -143,16 +190,16 @@ export function CompanyTable({ companies, total, offset, pageSize }: CompanyTabl
             <div className="flex flex-col items-center justify-center gap-2 max-w-sm mx-auto">
               <Building2 className="h-8 w-8 text-muted-foreground/40" />
               <p className="text-sm font-semibold text-foreground">
-                {hasSearch ? "No companies match your search" : "No companies added yet"}
+                {activeFiltersCount > 0 ? "No companies match your filters" : "No companies added yet"}
               </p>
               <p className="text-xs text-muted-foreground text-center">
-                {hasSearch
-                  ? "Try adjusting your search keywords."
+                {activeFiltersCount > 0
+                  ? "Try clearing your filters to see all companies."
                   : "Save your target employers to organize applications and track contacts."}
               </p>
-              {hasSearch ? (
+              {activeFiltersCount > 0 ? (
                 <Button variant="outline" size="sm" onClick={clearAll} className="mt-2 text-xs">
-                  Clear Search
+                  Clear All Filters
                 </Button>
               ) : (
                 <Link

@@ -153,10 +153,10 @@ export function CommunicationTable({
 
   return (
     <div className="space-y-4">
-      {/* ── Standardized Search & Filter Toolbar ── */}
+      {/* ── Standardized Toolbar ── */}
       <div className="rounded-xl border border-border/70 bg-card p-4 space-y-3.5 shadow-2xs">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-          {/* Main Search Input */}
+          {/* Search Input */}
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
@@ -165,20 +165,6 @@ export function CommunicationTable({
               onChange={(e) => setSearchQuery(e.target.value)}
               className="pl-9 h-9 text-sm bg-background border-border/60"
             />
-          </div>
-
-          {/* Quick direction selector */}
-          <div className="w-full sm:w-[160px]">
-            <Select value={directionFilter} onValueChange={(val) => { if (val) setDirectionFilter(val); }}>
-              <SelectTrigger className="h-9 text-xs sm:text-sm bg-background border-border/60">
-                <SelectValue placeholder="All Directions" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Directions</SelectItem>
-                <SelectItem value="Sent">Sent (Outbound)</SelectItem>
-                <SelectItem value="Received">Received (Inbound)</SelectItem>
-              </SelectContent>
-            </Select>
           </div>
 
           {/* Filter toggle button */}
@@ -198,8 +184,10 @@ export function CommunicationTable({
             )}
           </Button>
 
+          {/* Clear button */}
           {activeFiltersCount > 0 && (
             <Button
+              type="button"
               variant="ghost"
               size="sm"
               onClick={clearAll}
@@ -210,7 +198,7 @@ export function CommunicationTable({
           )}
         </div>
 
-        {/* Advanced Filters Expandable Drawer */}
+        {/* Consolidated Filters Drawer */}
         {showAdvancedFilters && (
           <div className="pt-3 border-t border-border/50 grid grid-cols-1 sm:grid-cols-2 gap-3 animate-in fade-in slide-in-from-top-1 duration-150">
             <div className="space-y-1">

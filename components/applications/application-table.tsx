@@ -140,10 +140,10 @@ export function ApplicationTable({
 
   return (
     <div className="space-y-4">
-      {/* ── Toolbar & Filter Bar ── */}
+      {/* ── Standardized Toolbar ── */}
       <div className="rounded-xl border border-border/70 bg-card p-4 space-y-3.5 shadow-2xs">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-          {/* Main Search Input */}
+          {/* Search Bar */}
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -160,26 +160,6 @@ export function ApplicationTable({
               className="pl-9 h-9 text-sm bg-background border-border/60"
             />
           </form>
-
-          {/* Quick status selector */}
-          <div className="w-full sm:w-[170px]">
-            <Select
-              value={currentStatus || "all"}
-              onValueChange={(v) => updateParams({ status: v === "all" || !v ? "" : v })}
-            >
-              <SelectTrigger className="h-9 text-xs sm:text-sm bg-background border-border/60">
-                <SelectValue placeholder="All Statuses" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Statuses</SelectItem>
-                {STATUSES.map((s) => (
-                  <SelectItem key={s} value={s}>
-                    {s}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
 
           {/* Filter toggle button */}
           <Button
@@ -198,8 +178,10 @@ export function ApplicationTable({
             )}
           </Button>
 
+          {/* Clear button */}
           {activeFiltersCount > 0 && (
             <Button
+              type="button"
               variant="ghost"
               size="sm"
               onClick={clearAll}
@@ -210,11 +192,31 @@ export function ApplicationTable({
           )}
         </div>
 
-        {/* Advanced Filters Expandable Drawer */}
+        {/* Consolidated Filters Drawer */}
         {showAdvancedFilters && (
-          <div className="pt-3 border-t border-border/50 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 animate-in fade-in slide-in-from-top-1 duration-150">
+          <div className="pt-3 border-t border-border/50 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 animate-in fade-in slide-in-from-top-1 duration-150">
             <div className="space-y-1">
-              <Label className="text-xs text-muted-foreground">Filter by Role</Label>
+              <Label className="text-xs text-muted-foreground">Status</Label>
+              <Select
+                value={currentStatus || "all"}
+                onValueChange={(v) => updateParams({ status: v === "all" || !v ? "" : v })}
+              >
+                <SelectTrigger className="h-9 text-xs bg-background">
+                  <SelectValue placeholder="All Statuses" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Statuses</SelectItem>
+                  {STATUSES.map((s) => (
+                    <SelectItem key={s} value={s} className="text-xs">
+                      {s}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-1">
+              <Label className="text-xs text-muted-foreground">Target Role</Label>
               <FilterCombobox
                 options={roleOptions}
                 value={currentRoleId}
@@ -284,7 +286,6 @@ export function ApplicationTable({
 
       {/* ── Applications Container (Desktop Table + Mobile Cards) ── */}
       <div className="rounded-xl border border-border/70 bg-card overflow-hidden shadow-2xs">
-        
         {/* Empty State */}
         {applications.length === 0 ? (
           <div className="py-16 text-center">
@@ -432,7 +433,6 @@ export function ApplicationTable({
 
             {/* ── MOBILE RESPONSIVE CARD VIEW (Visible on <md screens) ── */}
             <div className="md:hidden divide-y divide-border/50">
-              {/* Mobile bulk selector header */}
               <div className="flex items-center justify-between px-4 py-2.5 bg-muted/20 text-xs text-muted-foreground border-b border-border/50">
                 <div className="flex items-center gap-2">
                   <Checkbox
