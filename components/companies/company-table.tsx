@@ -78,15 +78,15 @@ export function CompanyTable({ companies, total, offset, pageSize }: CompanyTabl
 
   return (
     <div className="space-y-4">
-      {/* Search Toolbar */}
-      <div className="rounded-xl border border-border/70 bg-card p-4 shadow-2xs">
+      {/* ── Standardized Search & Filter Toolbar ── */}
+      <div className="rounded-xl border border-border/70 bg-card p-4 space-y-3.5 shadow-2xs">
         <form
           onSubmit={(e) => {
             e.preventDefault();
             const fd = new FormData(e.currentTarget);
             updateParams({ search: fd.get("search") as string });
           }}
-          className="flex gap-2"
+          className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3"
         >
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -97,19 +97,24 @@ export function CompanyTable({ companies, total, offset, pageSize }: CompanyTabl
               className="pl-9 h-9 text-sm bg-background border-border/60"
             />
           </div>
-          <Button type="submit" size="sm" variant="secondary" className="h-9 text-xs">
-            Search
-          </Button>
-          {hasSearch && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={clearAll}
-              className="h-9 text-xs text-muted-foreground hover:text-foreground"
-            >
-              <X className="h-3.5 w-3.5 mr-1" /> Clear
+
+          <div className="flex items-center gap-2">
+            <Button type="submit" size="sm" variant="secondary" className="h-9 text-xs font-medium shrink-0">
+              Search
             </Button>
-          )}
+
+            {hasSearch && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={clearAll}
+                className="h-9 text-xs text-muted-foreground hover:text-foreground shrink-0"
+              >
+                <X className="h-3.5 w-3.5 mr-1" /> Clear
+              </Button>
+            )}
+          </div>
         </form>
       </div>
 

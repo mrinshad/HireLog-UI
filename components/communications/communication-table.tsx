@@ -2,7 +2,7 @@
 
 import { Communication, Application, Role, Company } from "@/types";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Table,
@@ -14,16 +14,26 @@ import {
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants, Button } from "@/components/ui/button";
-import { Pagination } from "@/components/ui/pagination";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Pagination } from "@/components/ui/pagination";
 import Link from "next/link";
 import {
   ArrowRight,
   Calendar,
-  Eye,
+  Filter,
   Inbox,
   MessageSquare,
+  Search,
   Send,
+  X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -37,6 +47,15 @@ interface CommunicationTableProps {
   pageSize: number;
 }
 
+const COMM_TYPES = [
+  "Email",
+  "Phone",
+  "Video Call",
+  "In-person",
+  "LinkedIn Message",
+  "Other",
+];
+
 export function CommunicationTable({
   communications,
   applications,
@@ -49,6 +68,10 @@ export function CommunicationTable({
   const router = useRouter();
   const searchParams = useSearchParams();
   const [selectedRowIds, setSelectedRowIds] = useState<Set<string>>(new Set());
+  const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [typeFilter, setTypeFilter] = useState("all");
+  const [directionFilter, setDirectionFilter] = useState("all");
 
   const updateParams = useCallback(
     (updates: Record<string, string>, resetOffset = true) => {
@@ -63,7 +86,14 @@ export function CommunicationTable({
     [router, searchParams]
   );
 
-  const getAppDetails = (applicationId: string) => {
+  const clearAll = () => {
+    setSearchQuery("");
+    setTypeFilter("all");
+    setDirectionFilter("all");
+    router.push("/communications");
+  };
+
+  const getAppDetails = useCallback((applicationId: string) => {
     const app = applications.find((a) => a.id === applicationId);
     if (!app) return { roleTitle: "Unknown", companyName: "Unknown", appId: null };
     const role = roles.find((r) => r.id === app.role_id);
@@ -73,13 +103,42 @@ export function CommunicationTable({
       companyName: company?.name || "Unknown Company",
       appId: app.id,
     };
-  };
+  }, [applications, roles, companies]);
 
-  const isAllSelected = communications.length > 0 && selectedRowIds.size === communications.length;
+  // Client-side filtering for immediate snappy responsiveness
+  const filteredComms = useMemo(() => {
+    return communications.filter((comm) => {
+      if (typeFilter !== "all" && comm.type.toLowerCase() !== typeFilter.toLowerCase()) {
+        return false;
+      }
+      if (directionFilter !== "all" && comm.direction.toLowerCase() !== directionFilter.toLowerCase()) {
+        return false;
+      }
+      if (searchQuery.trim()) {
+        const query = searchQuery.toLowerCase();
+        const { roleTitle, companyName } = getAppDetails(comm.application_id);
+        const matchSubject = comm.subject?.toLowerCase().includes(query);
+        const matchContent = comm.content?.toLowerCase().includes(query);
+        const matchType = comm.type.toLowerCase().includes(query);
+        const matchCompany = companyName.toLowerCase().includes(query);
+        const matchRole = roleTitle.toLowerCase().includes(query);
+        return matchSubject || matchContent || matchType || matchCompany || matchRole;
+      }
+      return true;
+    });
+  }, [communications, typeFilter, directionFilter, searchQuery, getAppDetails]);
+
+  const activeFiltersCount = [
+    searchQuery,
+    typeFilter !== "all" ? typeFilter : "",
+    directionFilter !== "all" ? directionFilter : "",
+  ].filter(Boolean).length;
+
+  const isAllSelected = filteredComms.length > 0 && selectedRowIds.size === filteredComms.length;
 
   const toggleSelectAll = (checked: boolean) => {
     if (checked) {
-      setSelectedRowIds(new Set(communications.map((c) => c.id)));
+      setSelectedRowIds(new Set(filteredComms.map((c) => c.id)));
     } else {
       setSelectedRowIds(new Set());
     }
@@ -94,6 +153,100 @@ export function CommunicationTable({
 
   return (
     <div className="space-y-4">
+      {/* ── Standardized Search & Filter Toolbar ── */}
+      <div className="rounded-xl border border-border/70 bg-card p-4 space-y-3.5 shadow-2xs">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          {/* Main Search Input */}
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              placeholder="Search subject, recruiter messages, company, role…"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-9 h-9 text-sm bg-background border-border/60"
+            />
+          </div>
+
+          {/* Quick direction selector */}
+          <div className="w-full sm:w-[160px]">
+            <Select value={directionFilter} onValueChange={(val) => { if (val) setDirectionFilter(val); }}>
+              <SelectTrigger className="h-9 text-xs sm:text-sm bg-background border-border/60">
+                <SelectValue placeholder="All Directions" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Directions</SelectItem>
+                <SelectItem value="Sent">Sent (Outbound)</SelectItem>
+                <SelectItem value="Received">Received (Inbound)</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          {/* Filter toggle button */}
+          <Button
+            type="button"
+            variant={showAdvancedFilters || activeFiltersCount > 0 ? "secondary" : "outline"}
+            size="sm"
+            onClick={() => setShowAdvancedFilters(!showAdvancedFilters)}
+            className="h-9 text-xs font-medium gap-1.5 shrink-0"
+          >
+            <Filter className="h-3.5 w-3.5" />
+            <span>Filters</span>
+            {activeFiltersCount > 0 && (
+              <span className="ml-1 rounded-full bg-primary px-1.5 py-0.2 text-[10px] font-semibold text-primary-foreground">
+                {activeFiltersCount}
+              </span>
+            )}
+          </Button>
+
+          {activeFiltersCount > 0 && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={clearAll}
+              className="h-9 text-xs text-muted-foreground hover:text-foreground shrink-0"
+            >
+              <X className="h-3.5 w-3.5 mr-1" /> Clear
+            </Button>
+          )}
+        </div>
+
+        {/* Advanced Filters Expandable Drawer */}
+        {showAdvancedFilters && (
+          <div className="pt-3 border-t border-border/50 grid grid-cols-1 sm:grid-cols-2 gap-3 animate-in fade-in slide-in-from-top-1 duration-150">
+            <div className="space-y-1">
+              <Label className="text-xs text-muted-foreground">Interaction Type</Label>
+              <Select value={typeFilter} onValueChange={(val) => { if (val) setTypeFilter(val); }}>
+                <SelectTrigger className="h-9 text-xs bg-background">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Types</SelectItem>
+                  {COMM_TYPES.map((t) => (
+                    <SelectItem key={t} value={t} className="text-xs">
+                      {t}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-1">
+              <Label className="text-xs text-muted-foreground">Direction</Label>
+              <Select value={directionFilter} onValueChange={(val) => { if (val) setDirectionFilter(val); }}>
+                <SelectTrigger className="h-9 text-xs bg-background">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Directions</SelectItem>
+                  <SelectItem value="Sent">Sent (Outbound)</SelectItem>
+                  <SelectItem value="Received">Received (Inbound)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+        )}
+      </div>
+
       {/* Selected feedback */}
       {selectedRowIds.size > 0 && (
         <div className="flex items-center justify-between px-3 py-2 rounded-lg bg-primary/5 border border-primary/20 text-xs text-foreground">
@@ -114,14 +267,23 @@ export function CommunicationTable({
 
       {/* Container (Desktop Table + Mobile Cards) */}
       <div className="rounded-xl border border-border/70 bg-card overflow-hidden shadow-2xs">
-        {communications.length === 0 ? (
+        {filteredComms.length === 0 ? (
           <div className="py-16 text-center">
             <div className="flex flex-col items-center justify-center gap-2 max-w-sm mx-auto">
               <MessageSquare className="h-8 w-8 text-muted-foreground/40" />
-              <p className="text-sm font-semibold text-foreground">No communications logged yet</p>
-              <p className="text-xs text-muted-foreground text-center">
-                Communications logged from your application details pages will appear in this centralized view.
+              <p className="text-sm font-semibold text-foreground">
+                {activeFiltersCount > 0 ? "No matching communications" : "No communications logged yet"}
               </p>
+              <p className="text-xs text-muted-foreground text-center">
+                {activeFiltersCount > 0
+                  ? "Try clearing or adjusting your search keyword."
+                  : "Communications logged from your application details pages will appear in this centralized view."}
+              </p>
+              {activeFiltersCount > 0 && (
+                <Button variant="outline" size="sm" onClick={clearAll} className="mt-2 text-xs">
+                  Clear All Filters
+                </Button>
+              )}
             </div>
           </div>
         ) : (
@@ -148,7 +310,7 @@ export function CommunicationTable({
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {communications.map((comm) => {
+                  {filteredComms.map((comm) => {
                     const { roleTitle, companyName, appId } = getAppDetails(comm.application_id);
                     const isSelected = selectedRowIds.has(comm.id);
 
@@ -232,13 +394,13 @@ export function CommunicationTable({
                     id="mobile-select-all-comms"
                   />
                   <Label htmlFor="mobile-select-all-comms" className="text-xs text-muted-foreground cursor-pointer">
-                    Select all ({communications.length})
+                    Select all ({filteredComms.length})
                   </Label>
                 </div>
                 <span>Total: {total}</span>
               </div>
 
-              {communications.map((comm) => {
+              {filteredComms.map((comm) => {
                 const { roleTitle, companyName, appId } = getAppDetails(comm.application_id);
                 const isSelected = selectedRowIds.has(comm.id);
 

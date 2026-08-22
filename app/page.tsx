@@ -9,27 +9,17 @@ import {
   CheckCircle2,
   ArrowRight,
   Target,
-  Inbox,
-  BarChart3,
-  Calendar,
   Plus,
   ArrowUpRight,
-  Layers,
   Sparkles,
+  Zap,
+  Layers,
+  Calendar,
+  Lightbulb,
 } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { StatusBadge, getStatusProgressColor } from "@/components/ui/status-badge";
 import { cn } from "@/lib/utils";
 import {
   getDashboardStats,
@@ -40,6 +30,9 @@ import {
   getCompanies,
   getCommunicationsPaginated,
 } from "@/lib/api";
+import { PipelineChart } from "@/components/dashboard/pipeline-chart";
+import { StatusDonutChart } from "@/components/dashboard/status-donut-chart";
+import { DashboardTabs } from "@/components/dashboard/dashboard-tabs";
 
 const enter = "motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 motion-safe:fill-mode-backwards";
 
@@ -61,24 +54,24 @@ export default function DashboardPage() {
             <span>{currentDate}</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
-            Job Search Pipeline
+            Job Search Command Center
           </h1>
           <p className="text-muted-foreground mt-1 text-sm sm:text-base">
-            Track your applications, interview rounds, and follow-ups in one place.
+            Track candidate velocity, interview conversions, and recruiter communications.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
           <Link
             href="/roles/new"
-            className={buttonVariants({ variant: "outline", size: "sm", className: "h-9" })}
+            className={buttonVariants({ variant: "outline", size: "sm", className: "h-9 font-medium" })}
           >
             <Briefcase className="h-4 w-4 mr-1.5 text-muted-foreground" />
             Add Role
           </Link>
           <Link
             href="/companies/new"
-            className={buttonVariants({ variant: "outline", size: "sm", className: "h-9" })}
+            className={buttonVariants({ variant: "outline", size: "sm", className: "h-9 font-medium" })}
           >
             <Building2 className="h-4 w-4 mr-1.5 text-muted-foreground" />
             Add Company
@@ -93,7 +86,7 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* ── Quick Navigation Hub ── */}
+      {/* ── Quick Hub Navigation Chips ── */}
       <div className={cn(enter, "flex flex-wrap items-center gap-2 text-xs")}>
         <Link
           href="/applications"
@@ -135,93 +128,41 @@ export default function DashboardPage() {
           <Building2 className="h-3.5 w-3.5 text-muted-foreground" />
           Companies
         </Link>
+        <Link
+          href="/communications"
+          className={cn(
+            buttonVariants({ variant: "outline", size: "sm" }),
+            "h-8 px-3 text-xs font-medium gap-1.5 hover:bg-muted/60"
+          )}
+        >
+          <Mail className="h-3.5 w-3.5 text-muted-foreground" />
+          Communications Log
+        </Link>
       </div>
 
-      {/* ── Metric Summary Cards ── */}
+      {/* ── Tier 1: Executive KPI Metrics Strip ── */}
       <Suspense fallback={<StatsSkeleton />}>
         <StatsSection />
       </Suspense>
 
-      {/* ── Visual Pipeline Funnel ── */}
-      <Suspense fallback={<PipelineFunnelSkeleton />}>
-        <PipelineFunnelSection />
+      {/* ── Tier 2: Visual Intelligence & Charts ── */}
+      <Suspense fallback={<ChartsSkeleton />}>
+        <AnalyticsSection />
       </Suspense>
 
-      {/* ── Main Two-Column Workflow Workspace ── */}
+      {/* ── Tier 3: Organized Action Workspace ── */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        
-        {/* ── Left Column: Primary Workflows (2 spans) ── */}
-        <div className="lg:col-span-2 space-y-8">
-          
-          {/* Actionable Follow-up List */}
-          <div className="space-y-3.5">
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="text-base font-semibold text-foreground tracking-tight flex items-center gap-2">
-                  <Clock className="h-4 w-4 text-amber-500" />
-                  Active Follow-ups
-                </h2>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  Applications currently between Applied and Offer stages.
-                </p>
-              </div>
-              <Link
-                href="/applications/follow-up"
-                className={cn(buttonVariants({ variant: "ghost", size: "xs" }), "text-xs gap-1 text-muted-foreground hover:text-foreground")}
-              >
-                View all
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            </div>
-            <Suspense fallback={<RecentApplicationsSkeleton />}>
-              <FollowUpApplicationsSection />
-            </Suspense>
-          </div>
-
-          {/* Recent Activity / Applications */}
-          <div className="space-y-3.5">
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="text-base font-semibold text-foreground tracking-tight flex items-center gap-2">
-                  <Layers className="h-4 w-4 text-primary" />
-                  Recent Application Activity
-                </h2>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  Latest updates across all your job records.
-                </p>
-              </div>
-              <Link
-                href="/applications"
-                className={cn(buttonVariants({ variant: "ghost", size: "xs" }), "text-xs gap-1 text-muted-foreground hover:text-foreground")}
-              >
-                Full list
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            </div>
-            <Suspense fallback={<RecentApplicationsSkeleton />}>
-              <RecentApplicationsSection />
-            </Suspense>
-          </div>
+        {/* Left 2 Columns: Tabbed Action Workspace */}
+        <div className="lg:col-span-2 space-y-4">
+          <Suspense fallback={<TabsSkeleton />}>
+            <ActionHubSection />
+          </Suspense>
         </div>
 
-        {/* ── Right Column: Pipeline Status & Communications (1 span) ── */}
-        <div className="space-y-8">
-          
-          {/* Pipeline Distribution */}
-          <div className="space-y-3.5">
-            <div className="flex items-center justify-between">
-              <h2 className="text-base font-semibold text-foreground tracking-tight flex items-center gap-2">
-                <BarChart3 className="h-4 w-4 text-muted-foreground" />
-                Pipeline Breakdown
-              </h2>
-            </div>
-            <Suspense fallback={<PipelineSkeleton />}>
-              <PipelineSection />
-            </Suspense>
-          </div>
-
-          {/* Recent Communications */}
-          <div className="space-y-3.5">
+        {/* Right 1 Column: Communications Activity Stream & Search Insights */}
+        <div className="space-y-6">
+          {/* Communications stream */}
+          <div className="space-y-3">
             <div className="flex items-center justify-between">
               <h2 className="text-base font-semibold text-foreground tracking-tight flex items-center gap-2">
                 <Mail className="h-4 w-4 text-muted-foreground" />
@@ -231,13 +172,31 @@ export default function DashboardPage() {
                 href="/communications"
                 className={cn(buttonVariants({ variant: "ghost", size: "xs" }), "text-xs gap-1 text-muted-foreground hover:text-foreground")}
               >
-                All
-                <ArrowRight className="h-3.5 w-3.5" />
+                All records <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
             <Suspense fallback={<RecentCommunicationsSkeleton />}>
               <RecentCommunicationsSection />
             </Suspense>
+          </div>
+
+          {/* Actionable Strategy Tip Card */}
+          <div className="rounded-xl border border-border/60 bg-gradient-to-br from-primary/5 via-card to-card p-5 space-y-2.5 shadow-2xs">
+            <div className="flex items-center gap-2 text-xs font-semibold text-primary">
+              <Lightbulb className="h-4 w-4" />
+              <span>Search Velocity Tip</span>
+            </div>
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              Applications with prompt follow-ups within 5 business days after screening convert to interview rounds at significantly higher rates.
+            </p>
+            <div className="pt-1">
+              <Link
+                href="/applications/follow-up"
+                className="text-xs font-semibold text-primary hover:underline inline-flex items-center gap-1"
+              >
+                Review follow-up queue <ArrowRight className="h-3 w-3" />
+              </Link>
+            </div>
           </div>
         </div>
       </div>
@@ -246,7 +205,7 @@ export default function DashboardPage() {
 }
 
 /* -------------------------------------------------------------------------- */
-/* Stats Section                                                              */
+/* Tier 1: KPI Stats Strip                                                     */
 /* -------------------------------------------------------------------------- */
 
 async function StatsSection() {
@@ -260,8 +219,7 @@ async function StatsSection() {
       title: "Total Tracked",
       value: safeNumber(statsData?.total_applications).toLocaleString(),
       icon: Briefcase,
-      description: "Applications in pipeline",
-      badgeText: "Pipeline total",
+      description: "Active search pipeline",
       href: "/applications",
     },
     {
@@ -269,7 +227,6 @@ async function StatsSection() {
       value: safeNumber(statsData?.in_interview).toLocaleString(),
       icon: Target,
       description: "Active interview rounds",
-      badgeText: "Active",
       highlight: true,
       href: "/applications?status=Interview",
     },
@@ -277,16 +234,14 @@ async function StatsSection() {
       title: "Offers Received",
       value: safeNumber(statsData?.offers).toLocaleString(),
       icon: CheckCircle2,
-      description: "Successful offers",
-      badgeText: "Success",
+      description: "Successful offers earned",
       href: "/applications?status=Offer",
     },
     {
       title: "Response Rate",
       value: safeRate(statsData?.response_rate),
       icon: Mail,
-      description: "Beyond applied stage",
-      badgeText: "Conversion",
+      description: "Recruiter reply conversion",
       href: "/applications?reply_received=true",
     },
   ];
@@ -302,7 +257,7 @@ async function StatsSection() {
             className={cn(
               enter,
               "group block rounded-xl border border-border/70 bg-card p-5 transition-all duration-200 hover:border-primary/40 hover:shadow-xs hover:-translate-y-0.5",
-              stat.highlight && "bg-gradient-to-br from-card via-card to-primary/5"
+              stat.highlight && "bg-gradient-to-br from-card via-card to-primary/5 border-primary/30"
             )}
             style={{ animationDelay: `${i * 50}ms` }}
           >
@@ -310,7 +265,7 @@ async function StatsSection() {
               <span className="text-xs font-medium text-muted-foreground group-hover:text-foreground transition-colors">
                 {stat.title}
               </span>
-              <div className="rounded-md bg-secondary/80 p-2 text-muted-foreground group-hover:text-primary group-hover:bg-primary/10 transition-colors">
+              <div className="rounded-lg bg-secondary/80 p-2 text-muted-foreground group-hover:text-primary group-hover:bg-primary/10 transition-colors">
                 <Icon className="h-4 w-4" />
               </div>
             </div>
@@ -348,87 +303,91 @@ function StatsSkeleton() {
 }
 
 /* -------------------------------------------------------------------------- */
-/* Pipeline Funnel Visualizer                                                  */
+/* Tier 2: Analytics & Interactive Charts Section                              */
 /* -------------------------------------------------------------------------- */
 
-const CORE_STAGES = [
-  { status: "Applied", label: "Applied", color: "bg-blue-500" },
-  { status: "Screening", label: "Screening", color: "bg-purple-500" },
-  { status: "Interview", label: "Interview", color: "bg-amber-500" },
-  { status: "Offer", label: "Offer", color: "bg-emerald-500" },
-];
-
-async function PipelineFunnelSection() {
+async function AnalyticsSection() {
   const [pipelineData, statsData] = await Promise.all([
     getPipelineCounts(),
     getDashboardStats(),
   ]);
 
   const total = statsData?.total_applications || 0;
-  const countMap = new Map(pipelineData.map((p) => [p.status.toLowerCase(), p.count]));
 
   return (
-    <div className={cn(enter, "rounded-xl border border-border/70 bg-card p-5 space-y-4")}>
-      <div className="flex items-center justify-between flex-wrap gap-2">
-        <div>
-          <h2 className="text-sm font-semibold text-foreground">Pipeline Progression Funnel</h2>
-          <p className="text-xs text-muted-foreground">Direct flow of active candidates across search stages</p>
-        </div>
-        <Link
-          href="/applications"
-          className="text-xs font-medium text-primary hover:underline flex items-center gap-1"
-        >
-          View pipeline <ArrowRight className="h-3 w-3" />
-        </Link>
+    <div className={cn(enter, "grid grid-cols-1 lg:grid-cols-3 gap-6")}>
+      <div className="lg:col-span-2">
+        <PipelineChart pipelineData={pipelineData} totalApplications={total} />
       </div>
-
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        {CORE_STAGES.map((stage, idx) => {
-          const count = countMap.get(stage.status.toLowerCase()) || 0;
-          const percentage = total > 0 ? Math.round((count / total) * 100) : 0;
-
-          return (
-            <Link
-              key={stage.status}
-              href={`/applications?status=${stage.status}`}
-              className="group relative rounded-lg border border-border/50 bg-secondary/30 p-3.5 hover:bg-secondary/70 hover:border-primary/30 transition-all"
-            >
-              <div className="flex items-center justify-between text-xs text-muted-foreground mb-1.5">
-                <span className="font-medium group-hover:text-foreground transition-colors flex items-center gap-1.5">
-                  <span className={cn("w-2 h-2 rounded-full", stage.color)} />
-                  {stage.label}
-                </span>
-                <span className="text-[11px] text-muted-foreground/80">{percentage}%</span>
-              </div>
-              <div className="text-xl font-bold text-foreground tabular-nums">{count}</div>
-              <div className="mt-2 h-1.5 w-full rounded-full bg-secondary overflow-hidden">
-                <div
-                  className={cn("h-full rounded-full transition-all duration-500", stage.color)}
-                  style={{ width: `${Math.max(percentage, count > 0 ? 8 : 0)}%` }}
-                />
-              </div>
-            </Link>
-          );
-        })}
+      <div>
+        <StatusDonutChart pipelineData={pipelineData} totalApplications={total} />
       </div>
     </div>
   );
 }
 
-function PipelineFunnelSkeleton() {
+function ChartsSkeleton() {
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="lg:col-span-2 rounded-xl border border-border/60 bg-card p-6 space-y-4">
+        <Skeleton className="h-5 w-48" />
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <Skeleton key={i} className="h-28 rounded-xl" />
+          ))}
+        </div>
+      </div>
+      <div className="rounded-xl border border-border/60 bg-card p-6 space-y-4">
+        <Skeleton className="h-5 w-36" />
+        <Skeleton className="h-40 w-40 rounded-full mx-auto" />
+      </div>
+    </div>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Tier 3: Action Hub Section (Tabbed Workspace)                               */
+/* -------------------------------------------------------------------------- */
+
+async function ActionHubSection() {
+  const [followUpRes, allApps, companies, roles] = await Promise.all([
+    getApplicationsPaginated({
+      offset: 0,
+      pageSize: 10,
+      status: "Applied,Screening,Interview,Offer",
+    }),
+    getApplications(),
+    getCompanies(),
+    getRoles(),
+  ]);
+
+  const recentApps = [...allApps]
+    .sort((a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime())
+    .slice(0, 10);
+
+  return (
+    <div className={enter}>
+      <DashboardTabs
+        followUpApplications={followUpRes.data}
+        recentApplications={recentApps}
+        companies={companies}
+        roles={roles}
+      />
+    </div>
+  );
+}
+
+function TabsSkeleton() {
   return (
     <div className="rounded-xl border border-border/60 bg-card p-5 space-y-4">
-      <div className="flex justify-between">
-        <Skeleton className="h-4 w-40" />
-        <Skeleton className="h-4 w-20" />
+      <div className="flex gap-2">
+        <Skeleton className="h-8 w-32 rounded-lg" />
+        <Skeleton className="h-8 w-32 rounded-lg" />
+        <Skeleton className="h-8 w-32 rounded-lg" />
       </div>
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        {Array.from({ length: 4 }).map((_, i) => (
-          <div key={i} className="rounded-lg border border-border/40 p-3 space-y-2">
-            <Skeleton className="h-3 w-16" />
-            <Skeleton className="h-6 w-8" />
-            <Skeleton className="h-1.5 w-full rounded-full" />
-          </div>
+      <div className="space-y-2">
+        {Array.from({ length: 5 }).map((_, i) => (
+          <Skeleton key={i} className="h-12 w-full rounded-lg" />
         ))}
       </div>
     </div>
@@ -436,364 +395,7 @@ function PipelineFunnelSkeleton() {
 }
 
 /* -------------------------------------------------------------------------- */
-/* Follow Up Applications                                                     */
-/* -------------------------------------------------------------------------- */
-
-async function FollowUpApplicationsSection() {
-  const [result, roles, companies] = await Promise.all([
-    getApplicationsPaginated({
-      offset: 0,
-      pageSize: 5,
-      status: "Applied,Screening,Interview,Offer",
-    }),
-    getRoles(),
-    getCompanies(),
-  ]);
-
-  const followUpApplications = result.data;
-
-  return (
-    <div className={cn(enter, "rounded-xl border border-border/70 bg-card overflow-hidden")}>
-      {followUpApplications.length === 0 ? (
-        <div className="py-10 text-center">
-          <div className="flex flex-col items-center justify-center gap-1.5 text-muted-foreground">
-            <CheckCircle2 className="h-6 w-6 text-emerald-500/80" />
-            <p className="text-xs font-medium text-foreground">All caught up!</p>
-            <p className="text-[11px]">No applications currently pending follow-up.</p>
-          </div>
-        </div>
-      ) : (
-        <>
-          {/* Desktop Table View */}
-          <div className="hidden sm:block">
-            <Table>
-              <TableHeader>
-                <TableRow className="hover:bg-transparent border-border/60">
-                  <TableHead className="text-xs font-semibold text-muted-foreground h-9">Company</TableHead>
-                  <TableHead className="text-xs font-semibold text-muted-foreground h-9">Role</TableHead>
-                  <TableHead className="text-xs font-semibold text-muted-foreground h-9">Status</TableHead>
-                  <TableHead className="text-xs font-semibold text-muted-foreground h-9 text-right">
-                    Last Updated
-                  </TableHead>
-                  <TableHead className="text-xs font-semibold text-muted-foreground h-9 w-[40px]"></TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {followUpApplications.map((app) => {
-                  const role = roles.find((r) => r.id === app.role_id);
-                  const company = role ? companies.find((c) => c.id === role.company_id) : null;
-
-                  return (
-                    <TableRow key={app.id} className="hover:bg-muted/40 transition-colors border-border/50">
-                      <TableCell className="font-medium text-sm text-foreground py-3">
-                        <Link
-                          href={`/applications/${app.id}`}
-                          className="hover:text-primary transition-colors inline-block max-w-[160px] truncate"
-                        >
-                          {company?.name || "Unknown company"}
-                        </Link>
-                      </TableCell>
-                      <TableCell className="text-sm text-muted-foreground py-3">
-                        <span className="inline-block max-w-[180px] truncate">{role?.title || "Unknown role"}</span>
-                      </TableCell>
-                      <TableCell className="py-3">
-                        <StatusBadge status={app.status} size="sm" />
-                      </TableCell>
-                      <TableCell className="text-xs text-muted-foreground text-right py-3 tabular-nums">
-                        {new Date(app.updated_at).toLocaleDateString()}
-                      </TableCell>
-                      <TableCell className="py-3 text-right">
-                        <Link
-                          href={`/applications/${app.id}`}
-                          className={cn(
-                            buttonVariants({ variant: "ghost", size: "icon-xs" }),
-                            "text-muted-foreground hover:text-foreground"
-                          )}
-                          title="View details"
-                        >
-                          <ArrowRight className="h-3.5 w-3.5" />
-                        </Link>
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
-          </div>
-
-          {/* Mobile Card View */}
-          <div className="sm:hidden divide-y divide-border/50">
-            {followUpApplications.map((app) => {
-              const role = roles.find((r) => r.id === app.role_id);
-              const company = role ? companies.find((c) => c.id === role.company_id) : null;
-
-              return (
-                <div key={app.id} className="p-3.5 space-y-2 hover:bg-muted/20 transition-colors">
-                  <div className="flex items-start justify-between gap-2">
-                    <Link
-                      href={`/applications/${app.id}`}
-                      className="font-semibold text-sm text-foreground hover:text-primary transition-colors truncate"
-                    >
-                      {company?.name || "Unknown company"}
-                    </Link>
-                    <StatusBadge status={app.status} size="sm" className="shrink-0" />
-                  </div>
-                  <div className="text-xs text-muted-foreground truncate">
-                    {role?.title || "Unknown role"}
-                  </div>
-                  <div className="flex items-center justify-between pt-1 border-t border-border/40 text-[11px] text-muted-foreground">
-                    <span>Updated {new Date(app.updated_at).toLocaleDateString()}</span>
-                    <Link
-                      href={`/applications/${app.id}`}
-                      className="text-primary hover:underline font-medium inline-flex items-center gap-1"
-                    >
-                      Details <ArrowRight className="h-3 w-3" />
-                    </Link>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </>
-      )}
-    </div>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
-/* Recent Applications                                                        */
-/* -------------------------------------------------------------------------- */
-
-async function RecentApplicationsSection() {
-  const [applications, roles, companies] = await Promise.all([
-    getApplications(),
-    getRoles(),
-    getCompanies(),
-  ]);
-
-  const recentApplications = [...applications]
-    .sort((a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime())
-    .slice(0, 5);
-
-  return (
-    <div className={cn(enter, "rounded-xl border border-border/70 bg-card overflow-hidden")}>
-      {recentApplications.length === 0 ? (
-        <div className="py-12 text-center">
-          <div className="flex flex-col items-center justify-center gap-2">
-            <Inbox className="h-7 w-7 text-muted-foreground/40" />
-            <p className="text-sm font-medium text-foreground">No applications tracked yet</p>
-            <p className="text-xs text-muted-foreground max-w-xs">
-              Start by recording your first job application.
-            </p>
-            <Link
-              href="/applications/new"
-              className={cn(buttonVariants({ variant: "outline", size: "sm" }), "mt-2 text-xs")}
-            >
-              Track Application
-            </Link>
-          </div>
-        </div>
-      ) : (
-        <>
-          {/* Desktop Table View */}
-          <div className="hidden sm:block">
-            <Table>
-              <TableHeader>
-                <TableRow className="hover:bg-transparent border-border/60">
-                  <TableHead className="text-xs font-semibold text-muted-foreground h-9">Company</TableHead>
-                  <TableHead className="text-xs font-semibold text-muted-foreground h-9">Role</TableHead>
-                  <TableHead className="text-xs font-semibold text-muted-foreground h-9">Status</TableHead>
-                  <TableHead className="text-xs font-semibold text-muted-foreground h-9">Applied</TableHead>
-                  <TableHead className="text-xs font-semibold text-muted-foreground h-9 text-right">
-                    Updated
-                  </TableHead>
-                  <TableHead className="text-xs font-semibold text-muted-foreground h-9 w-[40px]"></TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {recentApplications.map((app) => {
-                  const role = roles.find((r) => r.id === app.role_id);
-                  const company = role ? companies.find((c) => c.id === role.company_id) : null;
-
-                  return (
-                    <TableRow key={app.id} className="hover:bg-muted/40 transition-colors border-border/50">
-                      <TableCell className="font-medium text-sm text-foreground py-3">
-                        <Link
-                          href={`/applications/${app.id}`}
-                          className="hover:text-primary transition-colors inline-block max-w-[160px] truncate"
-                        >
-                          {company?.name || "Unknown company"}
-                        </Link>
-                      </TableCell>
-                      <TableCell className="text-sm text-muted-foreground py-3">
-                        <span className="inline-block max-w-[180px] truncate">{role?.title || "Unknown role"}</span>
-                      </TableCell>
-                      <TableCell className="py-3">
-                        <StatusBadge status={app.status} size="sm" />
-                      </TableCell>
-                      <TableCell className="text-xs text-muted-foreground py-3 tabular-nums">
-                        {app.applied_date ? new Date(app.applied_date).toLocaleDateString() : "—"}
-                      </TableCell>
-                      <TableCell className="text-xs text-muted-foreground text-right py-3 tabular-nums">
-                        {new Date(app.updated_at).toLocaleDateString()}
-                      </TableCell>
-                      <TableCell className="py-3 text-right">
-                        <Link
-                          href={`/applications/${app.id}`}
-                          className={cn(
-                            buttonVariants({ variant: "ghost", size: "icon-xs" }),
-                            "text-muted-foreground hover:text-foreground"
-                          )}
-                          title="View details"
-                        >
-                          <ArrowRight className="h-3.5 w-3.5" />
-                        </Link>
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
-          </div>
-
-          {/* Mobile Card View */}
-          <div className="sm:hidden divide-y divide-border/50">
-            {recentApplications.map((app) => {
-              const role = roles.find((r) => r.id === app.role_id);
-              const company = role ? companies.find((c) => c.id === role.company_id) : null;
-
-              return (
-                <div key={app.id} className="p-3.5 space-y-2 hover:bg-muted/20 transition-colors">
-                  <div className="flex items-start justify-between gap-2">
-                    <Link
-                      href={`/applications/${app.id}`}
-                      className="font-semibold text-sm text-foreground hover:text-primary transition-colors truncate"
-                    >
-                      {company?.name || "Unknown company"}
-                    </Link>
-                    <StatusBadge status={app.status} size="sm" className="shrink-0" />
-                  </div>
-                  <div className="text-xs text-muted-foreground truncate">
-                    {role?.title || "Unknown role"}
-                  </div>
-                  <div className="flex items-center justify-between pt-1 border-t border-border/40 text-[11px] text-muted-foreground">
-                    <span>
-                      {app.applied_date ? `Applied ${new Date(app.applied_date).toLocaleDateString()}` : "No date"}
-                    </span>
-                    <Link
-                      href={`/applications/${app.id}`}
-                      className="text-primary hover:underline font-medium inline-flex items-center gap-1"
-                    >
-                      Details <ArrowRight className="h-3 w-3" />
-                    </Link>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </>
-      )}
-    </div>
-  );
-}
-
-function RecentApplicationsSkeleton() {
-  return (
-    <div className="rounded-xl border border-border/60 bg-card p-2">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead><Skeleton className="h-3 w-16" /></TableHead>
-            <TableHead><Skeleton className="h-3 w-20" /></TableHead>
-            <TableHead><Skeleton className="h-3 w-16" /></TableHead>
-            <TableHead className="text-right"><Skeleton className="h-3 w-12 ml-auto" /></TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {Array.from({ length: 4 }).map((_, i) => (
-            <TableRow key={i}>
-              <TableCell><Skeleton className="h-4 w-28" /></TableCell>
-              <TableCell><Skeleton className="h-4 w-36" /></TableCell>
-              <TableCell><Skeleton className="h-5 w-20 rounded-full" /></TableCell>
-              <TableCell className="text-right"><Skeleton className="h-4 w-16 ml-auto" /></TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </div>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
-/* Pipeline Section                                                           */
-/* -------------------------------------------------------------------------- */
-
-async function PipelineSection() {
-  const [pipelineData, statsData] = await Promise.all([
-    getPipelineCounts(),
-    getDashboardStats(),
-  ]);
-
-  const totalAppsCount = statsData?.total_applications || 1;
-
-  return (
-    <div className={cn(enter, "rounded-xl border border-border/70 bg-card p-5 space-y-4")}>
-      {pipelineData.length === 0 ? (
-        <div className="flex flex-col items-center justify-center gap-1.5 py-6 text-center text-muted-foreground">
-          <BarChart3 className="h-6 w-6 opacity-40" />
-          <p className="text-xs font-medium text-foreground">No pipeline activity yet</p>
-          <p className="text-[11px]">Applications will populate this breakdown.</p>
-        </div>
-      ) : (
-        pipelineData.map((item, i) => {
-          const percentage = Math.min(100, Math.round((item.count / totalAppsCount) * 100));
-          return (
-            <Link
-              key={item.status}
-              href={`/applications?status=${item.status}`}
-              className="group block space-y-1.5 hover:opacity-90 transition-opacity"
-            >
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-medium text-foreground group-hover:text-primary transition-colors flex items-center gap-1.5">
-                  <span className={cn("w-2 h-2 rounded-full", getStatusProgressColor(item.status))} />
-                  {item.status}
-                </span>
-                <span className="text-muted-foreground tabular-nums text-[11px]">
-                  {item.count} <span className="text-muted-foreground/60">({percentage}%)</span>
-                </span>
-              </div>
-              <div className="h-1.5 bg-secondary rounded-full overflow-hidden">
-                <div
-                  className={cn("h-full rounded-full transition-all duration-500", getStatusProgressColor(item.status))}
-                  style={{ width: `${percentage}%` }}
-                />
-              </div>
-            </Link>
-          );
-        })
-      )}
-    </div>
-  );
-}
-
-function PipelineSkeleton() {
-  return (
-    <div className="rounded-xl border border-border/60 bg-card p-5 space-y-4">
-      {Array.from({ length: 4 }).map((_, i) => (
-        <div key={i} className="space-y-1.5">
-          <div className="flex justify-between">
-            <Skeleton className="h-3 w-20" />
-            <Skeleton className="h-3 w-10" />
-          </div>
-          <Skeleton className="h-1.5 w-full rounded-full" />
-        </div>
-      ))}
-    </div>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
-/* Recent Communications                                                      */
+/* Recent Communications Stream                                               */
 /* -------------------------------------------------------------------------- */
 
 async function RecentCommunicationsSection() {
@@ -803,7 +405,7 @@ async function RecentCommunicationsSection() {
   return (
     <div className={cn(enter, "rounded-xl border border-border/70 bg-card overflow-hidden divide-y divide-border/50")}>
       {communications.length === 0 ? (
-        <div className="p-6 text-center text-xs text-muted-foreground">
+        <div className="p-8 text-center text-xs text-muted-foreground">
           No communications logged yet.
         </div>
       ) : (
