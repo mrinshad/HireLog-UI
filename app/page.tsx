@@ -5,16 +5,12 @@ import {
   Building2,
   TrendingUp,
   Mail,
-  Clock,
   CheckCircle2,
   ArrowRight,
   Target,
   Plus,
   ArrowUpRight,
   Sparkles,
-  Zap,
-  Layers,
-  Calendar,
   Lightbulb,
 } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
@@ -45,9 +41,9 @@ export default function DashboardPage() {
   });
 
   return (
-    <div className="space-y-8 w-full">
+    <div className="space-y-6 w-full">
       {/* ── Page Header ── */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between pb-6 border-b border-border/60">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between pb-5 border-b border-border/60">
         <div>
           <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground uppercase tracking-wider mb-1">
             <Sparkles className="h-3.5 w-3.5 text-primary" />
@@ -86,72 +82,21 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* ── Tier 1: Executive KPI Metrics Strip ── */}
+      {/* ── Bento Row 1: Executive KPI Metrics Strip ── */}
       <Suspense fallback={<StatsSkeleton />}>
         <StatsSection />
       </Suspense>
 
-      {/* ── Tier 2: Visual Intelligence & Charts ── */}
-      <Suspense fallback={<ChartsSkeleton />}>
-        <AnalyticsSection />
+      {/* ── Bento Grid: Unified 3-Column Layout ── */}
+      <Suspense fallback={<BentoGridSkeleton />}>
+        <BentoGridSection />
       </Suspense>
-
-      {/* ── Tier 3: Organized Action Workspace ── */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Left 2 Columns: Tabbed Action Workspace */}
-        <div className="lg:col-span-2 space-y-4">
-          <Suspense fallback={<TabsSkeleton />}>
-            <ActionHubSection />
-          </Suspense>
-        </div>
-
-        {/* Right 1 Column: Communications Activity Stream & Search Insights */}
-        <div className="space-y-6">
-          {/* Communications stream */}
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <h2 className="text-base font-semibold text-foreground tracking-tight flex items-center gap-2">
-                <Mail className="h-4 w-4 text-muted-foreground" />
-                Recent Communications
-              </h2>
-              <Link
-                href="/communications"
-                className={cn(buttonVariants({ variant: "ghost", size: "xs" }), "text-xs gap-1 text-muted-foreground hover:text-foreground")}
-              >
-                All records <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            </div>
-            <Suspense fallback={<RecentCommunicationsSkeleton />}>
-              <RecentCommunicationsSection />
-            </Suspense>
-          </div>
-
-          {/* Actionable Strategy Tip Card */}
-          <div className="rounded-xl border border-border/60 bg-gradient-to-br from-primary/5 via-card to-card p-5 space-y-2.5 shadow-2xs">
-            <div className="flex items-center gap-2 text-xs font-semibold text-primary">
-              <Lightbulb className="h-4 w-4" />
-              <span>Search Velocity Tip</span>
-            </div>
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              Applications with prompt follow-ups within 5 business days after screening convert to interview rounds at significantly higher rates.
-            </p>
-            <div className="pt-1">
-              <Link
-                href="/applications/follow-up"
-                className="text-xs font-semibold text-primary hover:underline inline-flex items-center gap-1"
-              >
-                Review follow-up queue <ArrowRight className="h-3 w-3" />
-              </Link>
-            </div>
-          </div>
-        </div>
-      </div>
     </div>
   );
 }
 
 /* -------------------------------------------------------------------------- */
-/* Tier 1: KPI Stats Strip                                                     */
+/* Bento Row 1: KPI Stats Strip                                               */
 /* -------------------------------------------------------------------------- */
 
 async function StatsSection() {
@@ -249,32 +194,136 @@ function StatsSkeleton() {
 }
 
 /* -------------------------------------------------------------------------- */
-/* Tier 2: Analytics & Interactive Charts Section                              */
+/* Unified Bento Grid Section (Zero-gap 3-Column Layout)                     */
 /* -------------------------------------------------------------------------- */
 
-async function AnalyticsSection() {
-  const [pipelineData, statsData] = await Promise.all([
-    getPipelineCounts(),
-    getDashboardStats(),
-  ]);
+async function BentoGridSection() {
+  const [pipelineData, statsData, followUpRes, allApps, companies, roles, commsRes] =
+    await Promise.all([
+      getPipelineCounts(),
+      getDashboardStats(),
+      getApplicationsPaginated({
+        offset: 0,
+        pageSize: 10,
+        status: "Applied,Screening,Interview,Offer",
+      }),
+      getApplications(),
+      getCompanies(),
+      getRoles(),
+      getCommunicationsPaginated({ offset: 0, pageSize: 4 }),
+    ]);
 
   const total = statsData?.total_applications || 0;
+  const recentApps = [...allApps]
+    .sort((a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime())
+    .slice(0, 10);
+  const communications = commsRes.data;
 
   return (
-    <div className={cn(enter, "grid grid-cols-1 lg:grid-cols-3 gap-6")}>
+    <div className={cn(enter, "grid grid-cols-1 lg:grid-cols-3 gap-5 items-stretch")}>
+      
+      {/* ── Bento Tile 1: Pipeline Funnel & Conversion Velocity (Span 2) ── */}
       <div className="lg:col-span-2">
         <PipelineChart pipelineData={pipelineData} totalApplications={total} />
       </div>
-      <div>
+
+      {/* ── Bento Tile 2: Status Distribution Donut (Span 1) ── */}
+      <div className="lg:col-span-1">
         <StatusDonutChart pipelineData={pipelineData} totalApplications={total} />
       </div>
+
+      {/* ── Bento Tile 3: Tabbed Action Workspace (Span 2) ── */}
+      <div className="lg:col-span-2">
+        <DashboardTabs
+          followUpApplications={followUpRes.data}
+          recentApplications={recentApps}
+          companies={companies}
+          roles={roles}
+        />
+      </div>
+
+      {/* ── Bento Tile 4: Recent Communications Activity & Strategy Tip (Span 1) ── */}
+      <div className="lg:col-span-1 flex flex-col justify-between gap-4">
+        {/* Communications Stream Card */}
+        <div className="rounded-xl border border-border/70 bg-card overflow-hidden shadow-2xs flex-1 flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between p-4 pb-3 border-b border-border/60">
+              <h2 className="text-sm font-semibold text-foreground tracking-tight flex items-center gap-2">
+                <Mail className="h-4 w-4 text-muted-foreground" />
+                Recent Communications
+              </h2>
+              <Link
+                href="/communications"
+                className={cn(buttonVariants({ variant: "ghost", size: "xs" }), "text-xs gap-1 text-muted-foreground hover:text-foreground h-6 px-1.5")}
+              >
+                All <ArrowRight className="h-3 w-3" />
+              </Link>
+            </div>
+
+            <div className="divide-y divide-border/50">
+              {communications.length === 0 ? (
+                <div className="p-8 text-center text-xs text-muted-foreground">
+                  No communications logged yet.
+                </div>
+              ) : (
+                communications.map((comm) => (
+                  <Link
+                    key={comm.id}
+                    href={`/communications/${comm.id}`}
+                    className="block p-3.5 hover:bg-muted/40 transition-colors group"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-medium text-xs text-foreground group-hover:text-primary transition-colors truncate">
+                        {comm.subject || comm.type}
+                      </span>
+                      <Badge
+                        variant={comm.direction === "Sent" ? "default" : "secondary"}
+                        className="text-[10px] px-1.5 py-0 h-4 shrink-0 font-normal"
+                      >
+                        {comm.direction}
+                      </Badge>
+                    </div>
+                    <div className="flex items-center gap-2 mt-1 text-[11px] text-muted-foreground">
+                      <span className="tabular-nums">
+                        {new Date(comm.communication_date).toLocaleDateString()}
+                      </span>
+                      <span>•</span>
+                      <span>{comm.type}</span>
+                    </div>
+                  </Link>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Actionable Strategy Tip Card */}
+        <div className="rounded-xl border border-border/60 bg-gradient-to-br from-primary/5 via-card to-card p-4 space-y-2 shadow-2xs">
+          <div className="flex items-center gap-2 text-xs font-semibold text-primary">
+            <Lightbulb className="h-3.5 w-3.5" />
+            <span>Search Velocity Tip</span>
+          </div>
+          <p className="text-xs text-muted-foreground leading-relaxed">
+            Applications with prompt follow-ups within 5 business days convert to interview rounds at significantly higher rates.
+          </p>
+          <div className="pt-0.5">
+            <Link
+              href="/applications/follow-up"
+              className="text-xs font-semibold text-primary hover:underline inline-flex items-center gap-1"
+            >
+              Review follow-up queue <ArrowRight className="h-3 w-3" />
+            </Link>
+          </div>
+        </div>
+      </div>
+
     </div>
   );
 }
 
-function ChartsSkeleton() {
+function BentoGridSkeleton() {
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
       <div className="lg:col-span-2 rounded-xl border border-border/60 bg-card p-6 space-y-4">
         <Skeleton className="h-5 w-48" />
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -287,115 +336,21 @@ function ChartsSkeleton() {
         <Skeleton className="h-5 w-36" />
         <Skeleton className="h-40 w-40 rounded-full mx-auto" />
       </div>
-    </div>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
-/* Tier 3: Action Hub Section (Tabbed Workspace)                               */
-/* -------------------------------------------------------------------------- */
-
-async function ActionHubSection() {
-  const [followUpRes, allApps, companies, roles] = await Promise.all([
-    getApplicationsPaginated({
-      offset: 0,
-      pageSize: 10,
-      status: "Applied,Screening,Interview,Offer",
-    }),
-    getApplications(),
-    getCompanies(),
-    getRoles(),
-  ]);
-
-  const recentApps = [...allApps]
-    .sort((a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime())
-    .slice(0, 10);
-
-  return (
-    <div className={enter}>
-      <DashboardTabs
-        followUpApplications={followUpRes.data}
-        recentApplications={recentApps}
-        companies={companies}
-        roles={roles}
-      />
-    </div>
-  );
-}
-
-function TabsSkeleton() {
-  return (
-    <div className="rounded-xl border border-border/60 bg-card p-5 space-y-4">
-      <div className="flex gap-2">
-        <Skeleton className="h-8 w-32 rounded-lg" />
-        <Skeleton className="h-8 w-32 rounded-lg" />
-        <Skeleton className="h-8 w-32 rounded-lg" />
-      </div>
-      <div className="space-y-2">
-        {Array.from({ length: 5 }).map((_, i) => (
-          <Skeleton key={i} className="h-12 w-full rounded-lg" />
-        ))}
-      </div>
-    </div>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
-/* Recent Communications Stream                                               */
-/* -------------------------------------------------------------------------- */
-
-async function RecentCommunicationsSection() {
-  const result = await getCommunicationsPaginated({ offset: 0, pageSize: 4 });
-  const communications = result.data;
-
-  return (
-    <div className={cn(enter, "rounded-xl border border-border/70 bg-card overflow-hidden divide-y divide-border/50")}>
-      {communications.length === 0 ? (
-        <div className="p-8 text-center text-xs text-muted-foreground">
-          No communications logged yet.
+      <div className="lg:col-span-2 rounded-xl border border-border/60 bg-card p-5 space-y-4">
+        <div className="flex gap-2">
+          <Skeleton className="h-8 w-32 rounded-lg" />
+          <Skeleton className="h-8 w-32 rounded-lg" />
         </div>
-      ) : (
-        communications.map((comm) => (
-          <Link
-            key={comm.id}
-            href={`/communications/${comm.id}`}
-            className="block p-3.5 hover:bg-muted/40 transition-colors group"
-          >
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-medium text-xs text-foreground group-hover:text-primary transition-colors truncate">
-                {comm.subject || comm.type}
-              </span>
-              <Badge
-                variant={comm.direction === "Sent" ? "default" : "secondary"}
-                className="text-[10px] px-1.5 py-0 h-4 shrink-0 font-normal"
-              >
-                {comm.direction}
-              </Badge>
-            </div>
-            <div className="flex items-center gap-2 mt-1 text-[11px] text-muted-foreground">
-              <span className="flex items-center gap-1">
-                <Calendar className="h-3 w-3" />
-                {new Date(comm.communication_date).toLocaleDateString()}
-              </span>
-              <span>•</span>
-              <span>{comm.type}</span>
-            </div>
-          </Link>
-        ))
-      )}
-    </div>
-  );
-}
-
-function RecentCommunicationsSkeleton() {
-  return (
-    <div className="rounded-xl border border-border/60 bg-card p-4 space-y-3">
-      {Array.from({ length: 3 }).map((_, i) => (
-        <div key={i} className="space-y-1.5">
-          <Skeleton className="h-3.5 w-full" />
-          <Skeleton className="h-3 w-24" />
+        <div className="space-y-2">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <Skeleton key={i} className="h-12 w-full rounded-lg" />
+          ))}
         </div>
-      ))}
+      </div>
+      <div className="rounded-xl border border-border/60 bg-card p-4 space-y-3">
+        <Skeleton className="h-4 w-32" />
+        <Skeleton className="h-24 w-full rounded-lg" />
+      </div>
     </div>
   );
 }

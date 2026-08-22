@@ -72,7 +72,7 @@ export function PipelineChart({ pipelineData, totalApplications }: PipelineChart
   const offerConversion = interviewCount > 0 ? Math.round((offerCount / interviewCount) * 100) : 0;
 
   return (
-    <div className="rounded-xl border border-border/70 bg-card p-5 sm:p-6 space-y-6 shadow-2xs">
+    <div className="h-full flex flex-col justify-between rounded-xl border border-border/70 bg-card p-5 sm:p-6 shadow-2xs">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-4 border-b border-border/50">
         <div>

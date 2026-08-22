@@ -60,7 +60,7 @@ export function StatusDonutChart({ pipelineData, totalApplications }: StatusDonu
   });
 
   return (
-    <div className="rounded-xl border border-border/70 bg-card p-5 sm:p-6 space-y-5 shadow-2xs">
+    <div className="h-full flex flex-col justify-between rounded-xl border border-border/70 bg-card p-5 sm:p-6 shadow-2xs">
       <div className="flex items-center justify-between pb-3 border-b border-border/50">
         <div>
           <h2 className="text-base font-semibold text-foreground tracking-tight flex items-center gap-2">
