@@ -113,9 +113,9 @@ export function ApplicationForm({ roles, companies, initialData }: ApplicationFo
         last_reply_date: values.last_reply_date
           ? new Date(values.last_reply_date).toISOString()
           : undefined,
-        contact_person: values.contact_person || undefined,
-        contact_info: values.contact_info || undefined,
-        notes: values.notes || undefined,
+        contact_person: values.contact_person?.trim() || undefined,
+        contact_info: values.contact_info?.trim() || undefined,
+        notes: values.notes?.trim() || undefined,
       };
 
       await createApplication(payload);

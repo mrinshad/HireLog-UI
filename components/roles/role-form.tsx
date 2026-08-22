@@ -73,11 +73,11 @@ export function RoleForm({ companies, initialData }: RoleFormProps) {
     try {
       const payload = {
         company_id: values.company_id,
-        title: values.title,
-        job_url: values.job_url || undefined,
-        location: values.location || undefined,
-        source: values.source || undefined,
-        notes: values.notes || undefined,
+        title: values.title.trim(),
+        job_url: values.job_url?.trim() || undefined,
+        location: values.location?.trim() || undefined,
+        source: values.source?.trim() || undefined,
+        notes: values.notes?.trim() || undefined,
       };
 
       if (initialData) {

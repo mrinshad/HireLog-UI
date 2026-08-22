@@ -72,15 +72,15 @@ export function CompanyForm({ initialData }: CompanyFormProps) {
     setIsSubmitting(true);
     try {
       const payload: Partial<Company> = {
-        name: values.name,
-        location: values.location || undefined,
-        website: values.website || undefined,
-        career_page_url: values.career_page_url || undefined,
-        contact_page_url: values.contact_page_url || undefined,
-        recruiter_name: values.recruiter_name || undefined,
-        hr_email: values.hr_email || undefined,
-        other_emails: values.other_emails || undefined,
-        notes: values.notes || undefined,
+        name: values.name.trim(),
+        location: values.location?.trim() || undefined,
+        website: values.website?.trim() || undefined,
+        career_page_url: values.career_page_url?.trim() || undefined,
+        contact_page_url: values.contact_page_url?.trim() || undefined,
+        recruiter_name: values.recruiter_name?.trim() || undefined,
+        hr_email: values.hr_email?.trim() || undefined,
+        other_emails: values.other_emails?.trim() || undefined,
+        notes: values.notes?.trim() || undefined,
       };
 
       if (initialData) {

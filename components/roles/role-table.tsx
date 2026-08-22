@@ -2,7 +2,7 @@
 
 import { Role, Company } from "@/types";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useDebounce } from "@/lib/use-debounce";
 import {
   Table,
@@ -49,28 +49,38 @@ export function RoleTable({ roles, companies, total, offset, pageSize }: RoleTab
   const initialSearch = searchParams.get("search") || "";
   const [searchQuery, setSearchQuery] = useState(initialSearch);
   const debouncedSearch = useDebounce(searchQuery, 300);
+  const lastSyncedSearchRef = useRef(initialSearch);
 
   const updateParams = useCallback(
     (updates: Record<string, string>, resetOffset = true) => {
       const params = new URLSearchParams(searchParams.toString());
       Object.entries(updates).forEach(([k, v]) => {
-        if (v) params.set(k, v);
+        const trimmed = typeof v === "string" ? v.trim() : v;
+        if (trimmed) params.set(k, trimmed);
         else params.delete(k);
       });
       if (resetOffset) params.set("offset", "0");
-      router.push(`/roles?${params.toString()}`);
+      router.replace(`/roles?${params.toString()}`, { scroll: false });
     },
     [router, searchParams]
   );
 
+  // Sync from URL only if URL changed externally
   useEffect(() => {
-    setSearchQuery(searchParams.get("search") || "");
+    const urlSearch = searchParams.get("search") || "";
+    if (urlSearch !== lastSyncedSearchRef.current) {
+      lastSyncedSearchRef.current = urlSearch;
+      setSearchQuery(urlSearch);
+    }
   }, [searchParams]);
 
+  // Dispatch debounced search
   useEffect(() => {
-    const currentSearchInUrl = searchParams.get("search") || "";
-    if (debouncedSearch !== currentSearchInUrl) {
-      updateParams({ search: debouncedSearch });
+    const trimmed = debouncedSearch.trim();
+    const currentUrlSearch = (searchParams.get("search") || "").trim();
+    if (trimmed !== currentUrlSearch) {
+      lastSyncedSearchRef.current = trimmed;
+      updateParams({ search: trimmed });
     }
   }, [debouncedSearch, searchParams, updateParams]);
 
@@ -84,8 +94,9 @@ export function RoleTable({ roles, companies, total, offset, pageSize }: RoleTab
   };
 
   const clearAll = () => {
+    lastSyncedSearchRef.current = "";
     setSearchQuery("");
-    router.push("/roles");
+    router.replace("/roles", { scroll: false });
   };
 
   const getCompany = (companyId: string) =>
@@ -137,7 +148,11 @@ export function RoleTable({ roles, companies, total, offset, pageSize }: RoleTab
             {searchQuery && (
               <button
                 type="button"
-                onClick={() => setSearchQuery("")}
+                onClick={() => {
+                  lastSyncedSearchRef.current = "";
+                  setSearchQuery("");
+                  updateParams({ search: "" });
+                }}
                 className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 rounded-full text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
                 aria-label="Clear search"
               >
