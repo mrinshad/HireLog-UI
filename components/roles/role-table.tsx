@@ -158,9 +158,9 @@ export function RoleTable({ roles, companies, total, offset, pageSize }: RoleTab
         </div>
 
         {showAdvancedFilters && (
-          <div className="pt-3 border-t border-border/50 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 animate-in fade-in duration-150">
-            <div className="space-y-1">
-              <Label className="text-xs text-muted-foreground">Filter by Company</Label>
+          <div className="pt-3.5 border-t border-border/50 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 animate-in fade-in duration-150">
+            <div className="space-y-1.5 sm:col-span-2">
+              <Label className="text-xs font-medium text-muted-foreground">Filter by Company</Label>
               <FilterCombobox
                 options={companyOptions}
                 value={currentCompanyId}
@@ -170,8 +170,8 @@ export function RoleTable({ roles, companies, total, offset, pageSize }: RoleTab
               />
             </div>
 
-            <div className="space-y-1">
-              <Label className="text-xs text-muted-foreground">Posting Source</Label>
+            <div className="space-y-1.5">
+              <Label className="text-xs font-medium text-muted-foreground">Posting Source</Label>
               <FilterCombobox
                 options={sourceOptions}
                 value={currentSource}
@@ -181,24 +181,24 @@ export function RoleTable({ roles, companies, total, offset, pageSize }: RoleTab
               />
             </div>
 
-            <div className="space-y-1">
-              <Label className="text-xs text-muted-foreground">Added From</Label>
-              <Input
-                type="date"
-                className="h-9 text-xs bg-background"
-                value={currentCreatedFrom}
-                onChange={(e) => updateParams({ created_from: e.target.value })}
-              />
-            </div>
-
-            <div className="space-y-1">
-              <Label className="text-xs text-muted-foreground">Added To</Label>
-              <Input
-                type="date"
-                className="h-9 text-xs bg-background"
-                value={currentCreatedTo}
-                onChange={(e) => updateParams({ created_to: e.target.value })}
-              />
+            <div className="space-y-1.5">
+              <Label className="text-xs font-medium text-muted-foreground">Date Added Range</Label>
+              <div className="grid grid-cols-2 gap-2">
+                <Input
+                  type="date"
+                  className="h-9 text-xs bg-background border-input"
+                  value={currentCreatedFrom}
+                  onChange={(e) => updateParams({ created_from: e.target.value })}
+                  placeholder="From"
+                />
+                <Input
+                  type="date"
+                  className="h-9 text-xs bg-background border-input"
+                  value={currentCreatedTo}
+                  onChange={(e) => updateParams({ created_to: e.target.value })}
+                  placeholder="To"
+                />
+              </div>
             </div>
           </div>
         )}

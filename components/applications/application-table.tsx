@@ -194,20 +194,31 @@ export function ApplicationTable({
 
         {/* Consolidated Filters Drawer */}
         {showAdvancedFilters && (
-          <div className="pt-3 border-t border-border/50 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 animate-in fade-in slide-in-from-top-1 duration-150">
-            <div className="space-y-1">
-              <Label className="text-xs text-muted-foreground">Status</Label>
+          <div className="pt-3.5 border-t border-border/50 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 animate-in fade-in slide-in-from-top-1 duration-150">
+            <div className="space-y-1.5 sm:col-span-2">
+              <Label className="text-xs font-medium text-muted-foreground">Target Role</Label>
+              <FilterCombobox
+                options={roleOptions}
+                value={currentRoleId}
+                onValueChange={(v) => updateParams({ role_id: v })}
+                placeholder="All tracked roles"
+                searchPlaceholder="Search roles…"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label className="text-xs font-medium text-muted-foreground">Pipeline Stage</Label>
               <Select
                 value={currentStatus || "all"}
                 onValueChange={(v) => updateParams({ status: v === "all" || !v ? "" : v })}
               >
-                <SelectTrigger className="h-9 text-xs bg-background">
+                <SelectTrigger className="h-9 text-xs sm:text-sm bg-background border-input">
                   <SelectValue placeholder="All Statuses" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Statuses</SelectItem>
                   {STATUSES.map((s) => (
-                    <SelectItem key={s} value={s} className="text-xs">
+                    <SelectItem key={s} value={s} className="text-xs sm:text-sm">
                       {s}
                     </SelectItem>
                   ))}
@@ -215,24 +226,13 @@ export function ApplicationTable({
               </Select>
             </div>
 
-            <div className="space-y-1">
-              <Label className="text-xs text-muted-foreground">Target Role</Label>
-              <FilterCombobox
-                options={roleOptions}
-                value={currentRoleId}
-                onValueChange={(v) => updateParams({ role_id: v })}
-                placeholder="All roles"
-                searchPlaceholder="Search roles…"
-              />
-            </div>
-
-            <div className="space-y-1">
-              <Label className="text-xs text-muted-foreground">Company Reply</Label>
+            <div className="space-y-1.5">
+              <Label className="text-xs font-medium text-muted-foreground">Company Reply</Label>
               <Select
                 value={currentReply || "all"}
                 onValueChange={(v) => updateParams({ reply_received: v === "all" || !v ? "" : v })}
               >
-                <SelectTrigger className="h-9 text-xs bg-background">
+                <SelectTrigger className="h-9 text-xs sm:text-sm bg-background border-input">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -243,24 +243,24 @@ export function ApplicationTable({
               </Select>
             </div>
 
-            <div className="space-y-1">
-              <Label className="text-xs text-muted-foreground">Updated From</Label>
-              <Input
-                type="date"
-                className="h-9 text-xs bg-background"
-                value={currentUpdatedFrom}
-                onChange={(e) => updateParams({ updated_from: e.target.value })}
-              />
-            </div>
-
-            <div className="space-y-1">
-              <Label className="text-xs text-muted-foreground">Updated To</Label>
-              <Input
-                type="date"
-                className="h-9 text-xs bg-background"
-                value={currentUpdatedTo}
-                onChange={(e) => updateParams({ updated_to: e.target.value })}
-              />
+            <div className="space-y-1.5 sm:col-span-2">
+              <Label className="text-xs font-medium text-muted-foreground">Updated Date Range</Label>
+              <div className="grid grid-cols-2 gap-2">
+                <Input
+                  type="date"
+                  className="h-9 text-xs bg-background border-input"
+                  value={currentUpdatedFrom}
+                  onChange={(e) => updateParams({ updated_from: e.target.value })}
+                  placeholder="From"
+                />
+                <Input
+                  type="date"
+                  className="h-9 text-xs bg-background border-input"
+                  value={currentUpdatedTo}
+                  onChange={(e) => updateParams({ updated_to: e.target.value })}
+                  placeholder="To"
+                />
+              </div>
             </div>
           </div>
         )}

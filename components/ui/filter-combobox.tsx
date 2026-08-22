@@ -44,30 +44,30 @@ export function FilterCombobox({
   const selectedLabel = options.find((o) => o.value === value)?.label;
 
   return (
-    <div className={cn("relative", className)} ref={ref}>
+    <div className={cn("relative w-full", className)} ref={ref}>
       <Button
         type="button"
         variant="outline"
         onClick={() => setOpen(!open)}
-        className="w-full justify-between font-normal h-9 text-sm"
+        className="w-full justify-between font-normal h-9 text-sm rounded-lg border-input bg-background px-3 py-2 text-foreground hover:bg-background"
       >
-        <span className={cn("truncate", !value && "text-muted-foreground")}>
+        <span className={cn("truncate text-left flex-1", !value && "text-muted-foreground")}>
           {selectedLabel || placeholder}
         </span>
         <div className="flex items-center gap-1 shrink-0 ml-2">
           {value && (
             <span
               role="button"
-              className="hover:text-foreground"
+              className="hover:text-foreground p-0.5"
               onClick={(e) => {
                 e.stopPropagation();
                 onValueChange("");
               }}
             >
-              <X className="h-3 w-3" />
+              <X className="h-3 w-3 text-muted-foreground hover:text-foreground" />
             </span>
           )}
-          <ChevronsUpDown className="h-3.5 w-3.5 opacity-50" />
+          <ChevronsUpDown className="h-3.5 w-3.5 opacity-50 shrink-0 text-muted-foreground" />
         </div>
       </Button>
       {open && (

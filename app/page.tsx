@@ -86,60 +86,6 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* ── Quick Hub Navigation Chips ── */}
-      <div className={cn(enter, "flex flex-wrap items-center gap-2 text-xs")}>
-        <Link
-          href="/applications"
-          className={cn(
-            buttonVariants({ variant: "secondary", size: "sm" }),
-            "h-8 px-3 text-xs font-medium gap-1.5"
-          )}
-        >
-          <TrendingUp className="h-3.5 w-3.5 text-primary" />
-          Master Tracker
-        </Link>
-        <Link
-          href="/applications/follow-up"
-          className={cn(
-            buttonVariants({ variant: "outline", size: "sm" }),
-            "h-8 px-3 text-xs font-medium gap-1.5 hover:bg-muted/60"
-          )}
-        >
-          <Clock className="h-3.5 w-3.5 text-amber-500" />
-          Follow-up Needed
-        </Link>
-        <Link
-          href="/roles"
-          className={cn(
-            buttonVariants({ variant: "outline", size: "sm" }),
-            "h-8 px-3 text-xs font-medium gap-1.5 hover:bg-muted/60"
-          )}
-        >
-          <Briefcase className="h-3.5 w-3.5 text-muted-foreground" />
-          Saved Roles
-        </Link>
-        <Link
-          href="/companies"
-          className={cn(
-            buttonVariants({ variant: "outline", size: "sm" }),
-            "h-8 px-3 text-xs font-medium gap-1.5 hover:bg-muted/60"
-          )}
-        >
-          <Building2 className="h-3.5 w-3.5 text-muted-foreground" />
-          Companies
-        </Link>
-        <Link
-          href="/communications"
-          className={cn(
-            buttonVariants({ variant: "outline", size: "sm" }),
-            "h-8 px-3 text-xs font-medium gap-1.5 hover:bg-muted/60"
-          )}
-        >
-          <Mail className="h-3.5 w-3.5 text-muted-foreground" />
-          Communications Log
-        </Link>
-      </div>
-
       {/* ── Tier 1: Executive KPI Metrics Strip ── */}
       <Suspense fallback={<StatsSkeleton />}>
         <StatsSection />
