@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/table";
 import { buttonVariants, Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Pagination } from "@/components/ui/pagination";
 import Link from "next/link";
 import {
@@ -57,6 +58,23 @@ export function CompanyTable({ companies, total, offset, pageSize }: CompanyTabl
   const clearAll = () => router.push("/companies");
   const currentSearch = searchParams.get("search") || "";
   const hasSearch = !!currentSearch;
+
+  const isAllSelected = companies.length > 0 && selectedRowIds.size === companies.length;
+
+  const toggleSelectAll = (checked: boolean) => {
+    if (checked) {
+      setSelectedRowIds(new Set(companies.map((c) => c.id)));
+    } else {
+      setSelectedRowIds(new Set());
+    }
+  };
+
+  const toggleRow = (id: string) => {
+    const next = new Set(selectedRowIds);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    setSelectedRowIds(next);
+  };
 
   return (
     <div className="space-y-4">
@@ -113,162 +131,252 @@ export function CompanyTable({ companies, total, offset, pageSize }: CompanyTabl
         </div>
       )}
 
-      {/* Table */}
+      {/* Container (Desktop Table + Mobile Cards) */}
       <div className="rounded-xl border border-border/70 bg-card overflow-hidden shadow-2xs">
-        <Table>
-          <TableHeader>
-            <TableRow className="hover:bg-transparent border-border/60 bg-muted/20">
-              <TableHead className="w-[40px] pl-4">
-                <Checkbox
-                  checked={companies.length > 0 && selectedRowIds.size === companies.length}
-                  onCheckedChange={(checked) => {
-                    if (checked) {
-                      setSelectedRowIds(new Set(companies.map((c) => c.id)));
-                    } else {
-                      setSelectedRowIds(new Set());
-                    }
-                  }}
-                  aria-label="Select all"
-                />
-              </TableHead>
-              <TableHead className="text-xs font-semibold text-muted-foreground">Name</TableHead>
-              <TableHead className="text-xs font-semibold text-muted-foreground">Location</TableHead>
-              <TableHead className="text-xs font-semibold text-muted-foreground hidden sm:table-cell">Recruiter</TableHead>
-              <TableHead className="text-xs font-semibold text-muted-foreground hidden md:table-cell">HR Email</TableHead>
-              <TableHead className="text-xs font-semibold text-muted-foreground hidden lg:table-cell">Website</TableHead>
-              <TableHead className="text-xs font-semibold text-muted-foreground text-right pr-4">Added Date</TableHead>
-              <TableHead className="w-[44px]"></TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {companies.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={8} className="py-16 text-center">
-                  <div className="flex flex-col items-center justify-center gap-2 max-w-sm mx-auto">
-                    <Building2 className="h-8 w-8 text-muted-foreground/40" />
-                    <p className="text-sm font-semibold text-foreground">
-                      {hasSearch ? "No companies match your search" : "No companies added yet"}
-                    </p>
-                    <p className="text-xs text-muted-foreground text-center">
-                      {hasSearch
-                        ? "Try adjusting your search keywords."
-                        : "Save your target employers to organize applications and track contacts."}
-                    </p>
-                    {hasSearch ? (
-                      <Button variant="outline" size="sm" onClick={clearAll} className="mt-2 text-xs">
-                        Clear Search
-                      </Button>
-                    ) : (
-                      <Link
-                        href="/companies/new"
-                        className={cn(buttonVariants({ variant: "default", size: "sm" }), "mt-2 text-xs")}
+        {companies.length === 0 ? (
+          <div className="py-16 text-center">
+            <div className="flex flex-col items-center justify-center gap-2 max-w-sm mx-auto">
+              <Building2 className="h-8 w-8 text-muted-foreground/40" />
+              <p className="text-sm font-semibold text-foreground">
+                {hasSearch ? "No companies match your search" : "No companies added yet"}
+              </p>
+              <p className="text-xs text-muted-foreground text-center">
+                {hasSearch
+                  ? "Try adjusting your search keywords."
+                  : "Save your target employers to organize applications and track contacts."}
+              </p>
+              {hasSearch ? (
+                <Button variant="outline" size="sm" onClick={clearAll} className="mt-2 text-xs">
+                  Clear Search
+                </Button>
+              ) : (
+                <Link
+                  href="/companies/new"
+                  className={cn(buttonVariants({ variant: "default", size: "sm" }), "mt-2 text-xs")}
+                >
+                  Add Company
+                </Link>
+              )}
+            </div>
+          </div>
+        ) : (
+          <>
+            {/* ── DESKTOP TABLE VIEW (Visible on md+ screens) ── */}
+            <div className="hidden md:block">
+              <Table>
+                <TableHeader>
+                  <TableRow className="hover:bg-transparent border-border/60 bg-muted/20">
+                    <TableHead className="w-[40px] pl-4">
+                      <Checkbox
+                        checked={isAllSelected}
+                        onCheckedChange={toggleSelectAll}
+                        aria-label="Select all companies"
+                      />
+                    </TableHead>
+                    <TableHead className="text-xs font-semibold text-muted-foreground">Name</TableHead>
+                    <TableHead className="text-xs font-semibold text-muted-foreground">Location</TableHead>
+                    <TableHead className="text-xs font-semibold text-muted-foreground hidden sm:table-cell">Recruiter</TableHead>
+                    <TableHead className="text-xs font-semibold text-muted-foreground hidden md:table-cell">HR Email</TableHead>
+                    <TableHead className="text-xs font-semibold text-muted-foreground hidden lg:table-cell">Website</TableHead>
+                    <TableHead className="text-xs font-semibold text-muted-foreground text-right pr-4">Added Date</TableHead>
+                    <TableHead className="w-[44px]"></TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {companies.map((company) => {
+                    const isSelected = selectedRowIds.has(company.id);
+
+                    return (
+                      <TableRow
+                        key={company.id}
+                        className={cn(
+                          "hover:bg-muted/40 transition-colors border-border/50 group",
+                          isSelected && "bg-primary/5"
+                        )}
                       >
-                        Add Company
-                      </Link>
-                    )}
-                  </div>
-                </TableCell>
-              </TableRow>
-            ) : (
-              companies.map((company) => {
+                        <TableCell className="pl-4 py-3.5">
+                          <Checkbox
+                            checked={isSelected}
+                            onCheckedChange={() => toggleRow(company.id)}
+                            aria-label={`Select ${company.name}`}
+                          />
+                        </TableCell>
+                        <TableCell className="font-semibold text-sm text-foreground py-3.5">
+                          <Link
+                            href={`/companies/${company.id}`}
+                            className="hover:text-primary transition-colors inline-block max-w-[180px] truncate"
+                          >
+                            {company.name}
+                          </Link>
+                        </TableCell>
+                        <TableCell className="text-sm text-muted-foreground py-3.5">
+                          {company.location ? (
+                            <span className="inline-flex items-center gap-1 max-w-[160px] truncate">
+                              <MapPin className="h-3 w-3 text-muted-foreground/60 shrink-0" />
+                              {company.location}
+                            </span>
+                          ) : (
+                            "—"
+                          )}
+                        </TableCell>
+                        <TableCell className="text-xs text-muted-foreground hidden sm:table-cell py-3.5">
+                          {company.recruiter_name ? (
+                            <span className="inline-flex items-center gap-1 max-w-[140px] truncate">
+                              <User className="h-3 w-3 text-muted-foreground/60 shrink-0" />
+                              {company.recruiter_name}
+                            </span>
+                          ) : (
+                            "—"
+                          )}
+                        </TableCell>
+                        <TableCell className="text-xs text-muted-foreground hidden md:table-cell py-3.5">
+                          {company.hr_email ? (
+                            <a
+                              href={`mailto:${company.hr_email}`}
+                              className="hover:text-primary transition-colors max-w-[160px] truncate inline-block"
+                            >
+                              {company.hr_email}
+                            </a>
+                          ) : (
+                            "—"
+                          )}
+                        </TableCell>
+                        <TableCell className="text-xs hidden lg:table-cell py-3.5">
+                          {company.website ? (
+                            <a
+                              href={company.website}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="text-primary hover:underline inline-flex items-center gap-1"
+                            >
+                              <Globe className="h-3 w-3" />
+                              Website <ExternalLink className="h-2.5 w-2.5" />
+                            </a>
+                          ) : (
+                            <span className="text-muted-foreground">—</span>
+                          )}
+                        </TableCell>
+                        <TableCell className="text-xs text-muted-foreground text-right pr-4 py-3.5 tabular-nums">
+                          {new Date(company.created_at).toLocaleDateString()}
+                        </TableCell>
+                        <TableCell className="py-3.5 pr-3 text-right">
+                          <Link
+                            href={`/companies/${company.id}`}
+                            className={cn(
+                              buttonVariants({ variant: "ghost", size: "icon-xs" }),
+                              "text-muted-foreground hover:text-foreground opacity-60 group-hover:opacity-100 transition-opacity"
+                            )}
+                            title="View details"
+                          >
+                            <ArrowRight className="h-3.5 w-3.5" />
+                          </Link>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
+            </div>
+
+            {/* ── MOBILE RESPONSIVE CARD VIEW (Visible on <md screens) ── */}
+            <div className="md:hidden divide-y divide-border/50">
+              <div className="flex items-center justify-between px-4 py-2.5 bg-muted/20 text-xs text-muted-foreground border-b border-border/50">
+                <div className="flex items-center gap-2">
+                  <Checkbox
+                    checked={isAllSelected}
+                    onCheckedChange={toggleSelectAll}
+                    id="mobile-select-all-companies"
+                  />
+                  <Label htmlFor="mobile-select-all-companies" className="text-xs text-muted-foreground cursor-pointer">
+                    Select all ({companies.length})
+                  </Label>
+                </div>
+                <span>Total: {total}</span>
+              </div>
+
+              {companies.map((company) => {
                 const isSelected = selectedRowIds.has(company.id);
 
                 return (
-                  <TableRow
+                  <div
                     key={company.id}
                     className={cn(
-                      "hover:bg-muted/40 transition-colors border-border/50 group",
-                      isSelected && "bg-primary/5"
+                      "p-4 space-y-3 transition-colors",
+                      isSelected ? "bg-primary/5" : "hover:bg-muted/20"
                     )}
                   >
-                    <TableCell className="pl-4 py-3.5">
-                      <Checkbox
-                        checked={isSelected}
-                        onCheckedChange={(checked) => {
-                          const next = new Set(selectedRowIds);
-                          if (checked) next.add(company.id);
-                          else next.delete(company.id);
-                          setSelectedRowIds(next);
-                        }}
-                        aria-label={`Select ${company.name}`}
-                      />
-                    </TableCell>
-                    <TableCell className="font-semibold text-sm text-foreground py-3.5">
-                      <Link
-                        href={`/companies/${company.id}`}
-                        className="hover:text-primary transition-colors inline-block max-w-[180px] truncate"
-                      >
-                        {company.name}
-                      </Link>
-                    </TableCell>
-                    <TableCell className="text-sm text-muted-foreground py-3.5">
-                      {company.location ? (
-                        <span className="inline-flex items-center gap-1 max-w-[160px] truncate">
-                          <MapPin className="h-3 w-3 text-muted-foreground/60 shrink-0" />
-                          {company.location}
-                        </span>
-                      ) : (
-                        "—"
-                      )}
-                    </TableCell>
-                    <TableCell className="text-xs text-muted-foreground hidden sm:table-cell py-3.5">
-                      {company.recruiter_name ? (
-                        <span className="inline-flex items-center gap-1 max-w-[140px] truncate">
-                          <User className="h-3 w-3 text-muted-foreground/60 shrink-0" />
-                          {company.recruiter_name}
-                        </span>
-                      ) : (
-                        "—"
-                      )}
-                    </TableCell>
-                    <TableCell className="text-xs text-muted-foreground hidden md:table-cell py-3.5">
-                      {company.hr_email ? (
-                        <a
-                          href={`mailto:${company.hr_email}`}
-                          className="hover:text-primary transition-colors max-w-[160px] truncate inline-block"
+                    {/* Top Row: Checkbox + Name + Website */}
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <Checkbox
+                          checked={isSelected}
+                          onCheckedChange={() => toggleRow(company.id)}
+                          aria-label={`Select ${company.name}`}
+                        />
+                        <Link
+                          href={`/companies/${company.id}`}
+                          className="font-semibold text-sm text-foreground hover:text-primary transition-colors truncate"
                         >
-                          {company.hr_email}
-                        </a>
-                      ) : (
-                        "—"
-                      )}
-                    </TableCell>
-                    <TableCell className="text-xs hidden lg:table-cell py-3.5">
-                      {company.website ? (
+                          {company.name}
+                        </Link>
+                      </div>
+
+                      {company.website && (
                         <a
                           href={company.website}
                           target="_blank"
                           rel="noreferrer"
-                          className="text-primary hover:underline inline-flex items-center gap-1"
+                          className="text-xs text-primary hover:underline inline-flex items-center gap-1 shrink-0 font-medium"
                         >
                           <Globe className="h-3 w-3" />
-                          Website <ExternalLink className="h-2.5 w-2.5" />
+                          Site <ExternalLink className="h-2.5 w-2.5" />
                         </a>
-                      ) : (
-                        <span className="text-muted-foreground">—</span>
                       )}
-                    </TableCell>
-                    <TableCell className="text-xs text-muted-foreground text-right pr-4 py-3.5 tabular-nums">
-                      {new Date(company.created_at).toLocaleDateString()}
-                    </TableCell>
-                    <TableCell className="py-3.5 pr-3 text-right">
+                    </div>
+
+                    {/* Metadata Strip */}
+                    <div className="flex flex-wrap items-center gap-y-1 gap-x-3 text-[11px] text-muted-foreground pt-0.5">
+                      {company.location && (
+                        <span className="inline-flex items-center gap-1">
+                          <MapPin className="h-3 w-3 text-muted-foreground/70 shrink-0" />
+                          {company.location}
+                        </span>
+                      )}
+
+                      {company.recruiter_name && (
+                        <span className="inline-flex items-center gap-1">
+                          <User className="h-3 w-3 text-muted-foreground/70 shrink-0" />
+                          {company.recruiter_name}
+                        </span>
+                      )}
+
+                      {company.hr_email && (
+                        <a
+                          href={`mailto:${company.hr_email}`}
+                          className="inline-flex items-center gap-1 hover:text-primary transition-colors"
+                        >
+                          <Mail className="h-3 w-3 text-muted-foreground/70 shrink-0" />
+                          {company.hr_email}
+                        </a>
+                      )}
+                    </div>
+
+                    {/* Footer: Added Date + Details Button */}
+                    <div className="flex items-center justify-between pt-2 border-t border-border/40 text-[11px] text-muted-foreground">
+                      <span>Added {new Date(company.created_at).toLocaleDateString()}</span>
                       <Link
                         href={`/companies/${company.id}`}
-                        className={cn(
-                          buttonVariants({ variant: "ghost", size: "icon-xs" }),
-                          "text-muted-foreground hover:text-foreground opacity-60 group-hover:opacity-100 transition-opacity"
-                        )}
-                        title="View details"
+                        className="text-primary hover:underline font-medium inline-flex items-center gap-1"
                       >
-                        <ArrowRight className="h-3.5 w-3.5" />
+                        Details <ArrowRight className="h-3 w-3" />
                       </Link>
-                    </TableCell>
-                  </TableRow>
+                    </div>
+                  </div>
                 );
-              })
-            )}
-          </TableBody>
-        </Table>
+              })}
+            </div>
+          </>
+        )}
 
         {total > 0 && (
           <div className="border-t border-border/60 p-3 bg-muted/10">

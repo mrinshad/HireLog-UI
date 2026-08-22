@@ -90,6 +90,23 @@ export function RoleTable({ roles, companies, total, offset, pageSize }: RoleTab
     currentCreatedTo,
   ].filter(Boolean).length;
 
+  const isAllSelected = roles.length > 0 && selectedRowIds.size === roles.length;
+
+  const toggleSelectAll = (checked: boolean) => {
+    if (checked) {
+      setSelectedRowIds(new Set(roles.map((r) => r.id)));
+    } else {
+      setSelectedRowIds(new Set());
+    }
+  };
+
+  const toggleRow = (id: string) => {
+    const next = new Set(selectedRowIds);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    setSelectedRowIds(next);
+  };
+
   return (
     <div className="space-y-4">
       {/* ── Toolbar & Filter Bar ── */}
@@ -205,160 +222,256 @@ export function RoleTable({ roles, companies, total, offset, pageSize }: RoleTab
         </div>
       )}
 
-      {/* Table */}
+      {/* Container (Desktop Table + Mobile Cards) */}
       <div className="rounded-xl border border-border/70 bg-card overflow-hidden shadow-2xs">
-        <Table>
-          <TableHeader>
-            <TableRow className="hover:bg-transparent border-border/60 bg-muted/20">
-              <TableHead className="w-[40px] pl-4">
-                <Checkbox
-                  checked={roles.length > 0 && selectedRowIds.size === roles.length}
-                  onCheckedChange={(checked) => {
-                    if (checked) {
-                      setSelectedRowIds(new Set(roles.map((r) => r.id)));
-                    } else {
-                      setSelectedRowIds(new Set());
-                    }
-                  }}
-                  aria-label="Select all"
-                />
-              </TableHead>
-              <TableHead className="text-xs font-semibold text-muted-foreground">Role Title</TableHead>
-              <TableHead className="text-xs font-semibold text-muted-foreground">Company</TableHead>
-              <TableHead className="text-xs font-semibold text-muted-foreground hidden sm:table-cell">Location</TableHead>
-              <TableHead className="text-xs font-semibold text-muted-foreground hidden md:table-cell">Source</TableHead>
-              <TableHead className="text-xs font-semibold text-muted-foreground text-right pr-4">Added Date</TableHead>
-              <TableHead className="w-[80px]"></TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {roles.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={7} className="py-16 text-center">
-                  <div className="flex flex-col items-center justify-center gap-2 max-w-sm mx-auto">
-                    <Briefcase className="h-8 w-8 text-muted-foreground/40" />
-                    <p className="text-sm font-semibold text-foreground">
-                      {activeFiltersCount > 0 ? "No matching roles found" : "No saved roles yet"}
-                    </p>
-                    <p className="text-xs text-muted-foreground text-center">
-                      {activeFiltersCount > 0
-                        ? "Try clearing your filters to see all available roles."
-                        : "Save job roles you intend to apply to or are tracking."}
-                    </p>
-                    {activeFiltersCount > 0 ? (
-                      <Button variant="outline" size="sm" onClick={clearAll} className="mt-2 text-xs">
-                        Clear All Filters
-                      </Button>
-                    ) : (
-                      <Link
-                        href="/roles/new"
-                        className={cn(buttonVariants({ variant: "default", size: "sm" }), "mt-2 text-xs")}
+        {roles.length === 0 ? (
+          <div className="py-16 text-center">
+            <div className="flex flex-col items-center justify-center gap-2 max-w-sm mx-auto">
+              <Briefcase className="h-8 w-8 text-muted-foreground/40" />
+              <p className="text-sm font-semibold text-foreground">
+                {activeFiltersCount > 0 ? "No matching roles found" : "No saved roles yet"}
+              </p>
+              <p className="text-xs text-muted-foreground text-center">
+                {activeFiltersCount > 0
+                  ? "Try clearing your filters to see all available roles."
+                  : "Save job roles you intend to apply to or are tracking."}
+              </p>
+              {activeFiltersCount > 0 ? (
+                <Button variant="outline" size="sm" onClick={clearAll} className="mt-2 text-xs">
+                  Clear All Filters
+                </Button>
+              ) : (
+                <Link
+                  href="/roles/new"
+                  className={cn(buttonVariants({ variant: "default", size: "sm" }), "mt-2 text-xs")}
+                >
+                  Add Job Role
+                </Link>
+              )}
+            </div>
+          </div>
+        ) : (
+          <>
+            {/* ── DESKTOP TABLE VIEW (Visible on md+ screens) ── */}
+            <div className="hidden md:block">
+              <Table>
+                <TableHeader>
+                  <TableRow className="hover:bg-transparent border-border/60 bg-muted/20">
+                    <TableHead className="w-[40px] pl-4">
+                      <Checkbox
+                        checked={isAllSelected}
+                        onCheckedChange={toggleSelectAll}
+                        aria-label="Select all roles"
+                      />
+                    </TableHead>
+                    <TableHead className="text-xs font-semibold text-muted-foreground">Role Title</TableHead>
+                    <TableHead className="text-xs font-semibold text-muted-foreground">Company</TableHead>
+                    <TableHead className="text-xs font-semibold text-muted-foreground">Location</TableHead>
+                    <TableHead className="text-xs font-semibold text-muted-foreground">Source</TableHead>
+                    <TableHead className="text-xs font-semibold text-muted-foreground text-right pr-4">Added Date</TableHead>
+                    <TableHead className="w-[80px]"></TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {roles.map((role) => {
+                    const company = getCompany(role.company_id);
+                    const isSelected = selectedRowIds.has(role.id);
+
+                    return (
+                      <TableRow
+                        key={role.id}
+                        className={cn(
+                          "hover:bg-muted/40 transition-colors border-border/50 group",
+                          isSelected && "bg-primary/5"
+                        )}
                       >
-                        Add Job Role
-                      </Link>
-                    )}
-                  </div>
-                </TableCell>
-              </TableRow>
-            ) : (
-              roles.map((role) => {
+                        <TableCell className="pl-4 py-3.5">
+                          <Checkbox
+                            checked={isSelected}
+                            onCheckedChange={() => toggleRow(role.id)}
+                            aria-label={`Select ${role.title}`}
+                          />
+                        </TableCell>
+                        <TableCell className="font-semibold text-sm text-foreground py-3.5">
+                          <div className="flex items-center gap-1.5 max-w-[200px] truncate">
+                            {role.title}
+                            {role.job_url && (
+                              <a
+                                href={role.job_url}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="text-muted-foreground hover:text-primary transition-colors"
+                                title="Open job listing"
+                              >
+                                <ExternalLink className="h-3 w-3" />
+                              </a>
+                            )}
+                          </div>
+                        </TableCell>
+                        <TableCell className="text-sm text-muted-foreground py-3.5">
+                          {company ? (
+                            <Link
+                              href={`/companies/${company.id}`}
+                              className="hover:text-foreground transition-colors max-w-[160px] truncate inline-block"
+                            >
+                              {company.name}
+                            </Link>
+                          ) : (
+                            "Unknown"
+                          )}
+                        </TableCell>
+                        <TableCell className="text-xs text-muted-foreground py-3.5">
+                          {role.location ? (
+                            <span className="inline-flex items-center gap-1 max-w-[140px] truncate">
+                              <MapPin className="h-3 w-3 text-muted-foreground/60 shrink-0" />
+                              {role.location}
+                            </span>
+                          ) : (
+                            "—"
+                          )}
+                        </TableCell>
+                        <TableCell className="text-xs text-muted-foreground py-3.5">
+                          {role.source || "—"}
+                        </TableCell>
+                        <TableCell className="text-xs text-muted-foreground text-right pr-4 py-3.5 tabular-nums">
+                          {new Date(role.created_at).toLocaleDateString()}
+                        </TableCell>
+                        <TableCell className="py-3.5 pr-3 text-right">
+                          <div className="flex items-center justify-end gap-1">
+                            <Link
+                              href={`/roles/${role.id}/edit`}
+                              className={cn(
+                                buttonVariants({ variant: "ghost", size: "icon-xs" }),
+                                "text-muted-foreground hover:text-foreground opacity-60 group-hover:opacity-100 transition-opacity"
+                              )}
+                              title="Edit role"
+                            >
+                              <Edit2 className="h-3.5 w-3.5" />
+                            </Link>
+                            <Link
+                              href={`/applications/new?role_id=${role.id}`}
+                              className={cn(
+                                buttonVariants({ variant: "ghost", size: "icon-xs" }),
+                                "text-primary hover:bg-primary/10 opacity-70 group-hover:opacity-100 transition-opacity"
+                              )}
+                              title="Track application for this role"
+                            >
+                              <Plus className="h-3.5 w-3.5" />
+                            </Link>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
+            </div>
+
+            {/* ── MOBILE RESPONSIVE CARD VIEW (Visible on <md screens) ── */}
+            <div className="md:hidden divide-y divide-border/50">
+              <div className="flex items-center justify-between px-4 py-2.5 bg-muted/20 text-xs text-muted-foreground border-b border-border/50">
+                <div className="flex items-center gap-2">
+                  <Checkbox
+                    checked={isAllSelected}
+                    onCheckedChange={toggleSelectAll}
+                    id="mobile-select-all-roles"
+                  />
+                  <Label htmlFor="mobile-select-all-roles" className="text-xs text-muted-foreground cursor-pointer">
+                    Select all ({roles.length})
+                  </Label>
+                </div>
+                <span>Total: {total}</span>
+              </div>
+
+              {roles.map((role) => {
                 const company = getCompany(role.company_id);
                 const isSelected = selectedRowIds.has(role.id);
 
                 return (
-                  <TableRow
+                  <div
                     key={role.id}
                     className={cn(
-                      "hover:bg-muted/40 transition-colors border-border/50 group",
-                      isSelected && "bg-primary/5"
+                      "p-4 space-y-3 transition-colors",
+                      isSelected ? "bg-primary/5" : "hover:bg-muted/20"
                     )}
                   >
-                    <TableCell className="pl-4 py-3.5">
-                      <Checkbox
-                        checked={isSelected}
-                        onCheckedChange={(checked) => {
-                          const next = new Set(selectedRowIds);
-                          if (checked) next.add(role.id);
-                          else next.delete(role.id);
-                          setSelectedRowIds(next);
-                        }}
-                        aria-label={`Select ${role.title}`}
-                      />
-                    </TableCell>
-                    <TableCell className="font-semibold text-sm text-foreground py-3.5">
-                      <div className="flex items-center gap-1.5 max-w-[200px] truncate">
-                        {role.title}
-                        {role.job_url && (
-                          <a
-                            href={role.job_url}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="text-muted-foreground hover:text-primary transition-colors"
-                            title="Open job listing"
-                          >
-                            <ExternalLink className="h-3 w-3" />
-                          </a>
-                        )}
+                    {/* Header Row: Checkbox + Title + External Link */}
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <Checkbox
+                          checked={isSelected}
+                          onCheckedChange={() => toggleRow(role.id)}
+                          aria-label={`Select ${role.title}`}
+                        />
+                        <span className="font-semibold text-sm text-foreground truncate">
+                          {role.title}
+                        </span>
                       </div>
-                    </TableCell>
-                    <TableCell className="text-sm text-muted-foreground py-3.5">
-                      {company ? (
+
+                      {role.job_url && (
+                        <a
+                          href={role.job_url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-xs text-primary hover:underline inline-flex items-center gap-1 shrink-0 font-medium"
+                        >
+                          Listing <ExternalLink className="h-2.5 w-2.5" />
+                        </a>
+                      )}
+                    </div>
+
+                    {/* Company Name */}
+                    {company && (
+                      <div className="text-xs">
                         <Link
                           href={`/companies/${company.id}`}
-                          className="hover:text-foreground transition-colors max-w-[160px] truncate inline-block"
+                          className="text-muted-foreground hover:text-foreground font-medium transition-colors inline-flex items-center gap-1"
                         >
+                          <Building2 className="h-3 w-3 text-muted-foreground/70" />
                           {company.name}
                         </Link>
-                      ) : (
-                        "Unknown"
-                      )}
-                    </TableCell>
-                    <TableCell className="text-xs text-muted-foreground hidden sm:table-cell py-3.5">
-                      {role.location ? (
-                        <span className="inline-flex items-center gap-1 max-w-[140px] truncate">
-                          <MapPin className="h-3 w-3 text-muted-foreground/60 shrink-0" />
+                      </div>
+                    )}
+
+                    {/* Metadata Strip */}
+                    <div className="flex flex-wrap items-center gap-y-1 gap-x-3 text-[11px] text-muted-foreground pt-0.5">
+                      {role.location && (
+                        <span className="inline-flex items-center gap-1">
+                          <MapPin className="h-3 w-3 text-muted-foreground/70 shrink-0" />
                           {role.location}
                         </span>
-                      ) : (
-                        "—"
                       )}
-                    </TableCell>
-                    <TableCell className="text-xs text-muted-foreground hidden md:table-cell py-3.5">
-                      {role.source || "—"}
-                    </TableCell>
-                    <TableCell className="text-xs text-muted-foreground text-right pr-4 py-3.5 tabular-nums">
-                      {new Date(role.created_at).toLocaleDateString()}
-                    </TableCell>
-                    <TableCell className="py-3.5 pr-3 text-right">
-                      <div className="flex items-center justify-end gap-1">
+
+                      {role.source && (
+                        <span>via {role.source}</span>
+                      )}
+                    </div>
+
+                    {/* Footer: Added Date + Actions */}
+                    <div className="flex items-center justify-between pt-2 border-t border-border/40 text-[11px] text-muted-foreground">
+                      <span>Added {new Date(role.created_at).toLocaleDateString()}</span>
+                      <div className="flex items-center gap-2">
                         <Link
                           href={`/roles/${role.id}/edit`}
-                          className={cn(
-                            buttonVariants({ variant: "ghost", size: "icon-xs" }),
-                            "text-muted-foreground hover:text-foreground opacity-60 group-hover:opacity-100 transition-opacity"
-                          )}
-                          title="Edit role"
+                          className="text-muted-foreground hover:text-foreground font-medium inline-flex items-center gap-1 text-xs"
                         >
-                          <Edit2 className="h-3.5 w-3.5" />
+                          <Edit2 className="h-3 w-3" /> Edit
                         </Link>
+                        <span className="text-border">|</span>
                         <Link
                           href={`/applications/new?role_id=${role.id}`}
-                          className={cn(
-                            buttonVariants({ variant: "ghost", size: "icon-xs" }),
-                            "text-primary hover:bg-primary/10 opacity-70 group-hover:opacity-100 transition-opacity"
-                          )}
-                          title="Track application for this role"
+                          className="text-primary hover:underline font-medium inline-flex items-center gap-1 text-xs"
                         >
-                          <Plus className="h-3.5 w-3.5" />
+                          <Plus className="h-3 w-3" /> Track
                         </Link>
                       </div>
-                    </TableCell>
-                  </TableRow>
+                    </div>
+                  </div>
                 );
-              })
-            )}
-          </TableBody>
-        </Table>
+              })}
+            </div>
+          </>
+        )}
 
         {total > 0 && (
           <div className="border-t border-border/60 p-3 bg-muted/10">

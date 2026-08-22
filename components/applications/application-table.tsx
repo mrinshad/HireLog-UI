@@ -33,11 +33,8 @@ import {
   Building2,
   Calendar,
   CheckCircle2,
-  ChevronRight,
-  Eye,
   Filter,
   Inbox,
-  Mail,
   Search,
   User,
   X,
@@ -123,6 +120,23 @@ export function ApplicationTable({
     currentUpdatedFrom,
     currentUpdatedTo,
   ].filter(Boolean).length;
+
+  const isAllSelected = applications.length > 0 && selectedRowIds.size === applications.length;
+
+  const toggleSelectAll = (checked: boolean) => {
+    if (checked) {
+      setSelectedRowIds(new Set(applications.map((a) => a.id)));
+    } else {
+      setSelectedRowIds(new Set());
+    }
+  };
+
+  const toggleRow = (id: string) => {
+    const next = new Set(selectedRowIds);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    setSelectedRowIds(next);
+  };
 
   return (
     <div className="space-y-4">
@@ -268,161 +282,251 @@ export function ApplicationTable({
         </div>
       )}
 
-      {/* ── Applications Data Table ── */}
+      {/* ── Applications Container (Desktop Table + Mobile Cards) ── */}
       <div className="rounded-xl border border-border/70 bg-card overflow-hidden shadow-2xs">
-        <Table>
-          <TableHeader>
-            <TableRow className="hover:bg-transparent border-border/60 bg-muted/20">
-              <TableHead className="w-[40px] pl-4">
-                <Checkbox
-                  checked={applications.length > 0 && selectedRowIds.size === applications.length}
-                  onCheckedChange={(checked) => {
-                    if (checked) {
-                      setSelectedRowIds(new Set(applications.map((a) => a.id)));
-                    } else {
-                      setSelectedRowIds(new Set());
-                    }
-                  }}
-                  aria-label="Select all"
-                />
-              </TableHead>
-              <TableHead className="text-xs font-semibold text-muted-foreground">Company</TableHead>
-              <TableHead className="text-xs font-semibold text-muted-foreground">Role</TableHead>
-              <TableHead className="text-xs font-semibold text-muted-foreground">Status</TableHead>
-              <TableHead className="text-xs font-semibold text-muted-foreground hidden sm:table-cell">
-                Applied Date
-              </TableHead>
-              <TableHead className="text-xs font-semibold text-muted-foreground hidden md:table-cell">
-                Contact
-              </TableHead>
-              <TableHead className="text-xs font-semibold text-muted-foreground hidden lg:table-cell">
-                Reply
-              </TableHead>
-              <TableHead className="text-xs font-semibold text-muted-foreground text-right pr-4">
-                Last Updated
-              </TableHead>
-              <TableHead className="w-[44px]"></TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {applications.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={9} className="py-16 text-center">
-                  <div className="flex flex-col items-center justify-center gap-2 max-w-sm mx-auto">
-                    <Inbox className="h-8 w-8 text-muted-foreground/40" />
-                    <p className="text-sm font-semibold text-foreground">
-                      {activeFiltersCount > 0
-                        ? "No matching applications"
-                        : "No applications tracked yet"}
-                    </p>
-                    <p className="text-xs text-muted-foreground text-center">
-                      {activeFiltersCount > 0
-                        ? "Try adjusting or clearing your search filters to find what you're looking for."
-                        : "Track your first job application to monitor interviews, notes, and communications."}
-                    </p>
-                    {activeFiltersCount > 0 ? (
-                      <Button variant="outline" size="sm" onClick={clearAll} className="mt-2 text-xs">
-                        Clear All Filters
-                      </Button>
-                    ) : (
-                      <Link
-                        href="/applications/new"
-                        className={cn(buttonVariants({ variant: "default", size: "sm" }), "mt-2 text-xs")}
+        
+        {/* Empty State */}
+        {applications.length === 0 ? (
+          <div className="py-16 text-center">
+            <div className="flex flex-col items-center justify-center gap-2 max-w-sm mx-auto">
+              <Inbox className="h-8 w-8 text-muted-foreground/40" />
+              <p className="text-sm font-semibold text-foreground">
+                {activeFiltersCount > 0
+                  ? "No matching applications"
+                  : "No applications tracked yet"}
+              </p>
+              <p className="text-xs text-muted-foreground text-center">
+                {activeFiltersCount > 0
+                  ? "Try adjusting or clearing your search filters to find what you're looking for."
+                  : "Track your first job application to monitor interviews, notes, and communications."}
+              </p>
+              {activeFiltersCount > 0 ? (
+                <Button variant="outline" size="sm" onClick={clearAll} className="mt-2 text-xs">
+                  Clear All Filters
+                </Button>
+              ) : (
+                <Link
+                  href="/applications/new"
+                  className={cn(buttonVariants({ variant: "default", size: "sm" }), "mt-2 text-xs")}
+                >
+                  Track Application
+                </Link>
+              )}
+            </div>
+          </div>
+        ) : (
+          <>
+            {/* ── DESKTOP TABLE VIEW (Visible on md+ screens) ── */}
+            <div className="hidden md:block">
+              <Table>
+                <TableHeader>
+                  <TableRow className="hover:bg-transparent border-border/60 bg-muted/20">
+                    <TableHead className="w-[40px] pl-4">
+                      <Checkbox
+                        checked={isAllSelected}
+                        onCheckedChange={toggleSelectAll}
+                        aria-label="Select all applications"
+                      />
+                    </TableHead>
+                    <TableHead className="text-xs font-semibold text-muted-foreground">Company</TableHead>
+                    <TableHead className="text-xs font-semibold text-muted-foreground">Role</TableHead>
+                    <TableHead className="text-xs font-semibold text-muted-foreground">Status</TableHead>
+                    <TableHead className="text-xs font-semibold text-muted-foreground">
+                      Applied Date
+                    </TableHead>
+                    <TableHead className="text-xs font-semibold text-muted-foreground">
+                      Contact
+                    </TableHead>
+                    <TableHead className="text-xs font-semibold text-muted-foreground">
+                      Reply
+                    </TableHead>
+                    <TableHead className="text-xs font-semibold text-muted-foreground text-right pr-4">
+                      Last Updated
+                    </TableHead>
+                    <TableHead className="w-[44px]"></TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {applications.map((app) => {
+                    const { roleTitle, companyName } = getJobDetails(app.role_id);
+                    const isSelected = selectedRowIds.has(app.id);
+
+                    return (
+                      <TableRow
+                        key={app.id}
+                        className={cn(
+                          "hover:bg-muted/40 transition-colors border-border/50 group",
+                          isSelected && "bg-primary/5"
+                        )}
                       >
-                        Track Application
-                      </Link>
-                    )}
-                  </div>
-                </TableCell>
-              </TableRow>
-            ) : (
-              applications.map((app) => {
-                const { roleTitle, companyName, companyId } = getJobDetails(app.role_id);
+                        <TableCell className="pl-4 py-3.5">
+                          <Checkbox
+                            checked={isSelected}
+                            onCheckedChange={() => toggleRow(app.id)}
+                            aria-label={`Select ${companyName}`}
+                          />
+                        </TableCell>
+                        <TableCell className="font-semibold text-sm text-foreground py-3.5">
+                          <Link
+                            href={`/applications/${app.id}`}
+                            className="hover:text-primary transition-colors inline-block max-w-[160px] truncate"
+                          >
+                            {companyName}
+                          </Link>
+                        </TableCell>
+                        <TableCell className="text-sm text-muted-foreground py-3.5">
+                          <Link
+                            href={`/applications/${app.id}`}
+                            className="hover:text-foreground transition-colors inline-block max-w-[200px] truncate"
+                          >
+                            {roleTitle}
+                          </Link>
+                        </TableCell>
+                        <TableCell className="py-3.5">
+                          <StatusBadge status={app.status} size="sm" />
+                        </TableCell>
+                        <TableCell className="text-xs text-muted-foreground py-3.5 tabular-nums">
+                          {app.applied_date ? new Date(app.applied_date).toLocaleDateString() : "—"}
+                        </TableCell>
+                        <TableCell className="text-xs text-muted-foreground py-3.5">
+                          {app.contact_person ? (
+                            <span className="inline-flex items-center gap-1 max-w-[130px] truncate">
+                              <User className="h-3 w-3 text-muted-foreground/70 shrink-0" />
+                              {app.contact_person}
+                            </span>
+                          ) : (
+                            "—"
+                          )}
+                        </TableCell>
+                        <TableCell className="py-3.5">
+                          {app.reply_received ? (
+                            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                              <CheckCircle2 className="h-3 w-3" />
+                              Yes
+                            </span>
+                          ) : (
+                            <span className="text-xs text-muted-foreground">No</span>
+                          )}
+                        </TableCell>
+                        <TableCell className="text-xs text-muted-foreground text-right pr-4 py-3.5 tabular-nums">
+                          {new Date(app.updated_at).toLocaleDateString()}
+                        </TableCell>
+                        <TableCell className="py-3.5 pr-3 text-right">
+                          <Link
+                            href={`/applications/${app.id}`}
+                            className={cn(
+                              buttonVariants({ variant: "ghost", size: "icon-xs" }),
+                              "text-muted-foreground hover:text-foreground opacity-60 group-hover:opacity-100 transition-opacity"
+                            )}
+                            title="View details"
+                          >
+                            <ArrowRight className="h-3.5 w-3.5" />
+                          </Link>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
+            </div>
+
+            {/* ── MOBILE RESPONSIVE CARD VIEW (Visible on <md screens) ── */}
+            <div className="md:hidden divide-y divide-border/50">
+              {/* Mobile bulk selector header */}
+              <div className="flex items-center justify-between px-4 py-2.5 bg-muted/20 text-xs text-muted-foreground border-b border-border/50">
+                <div className="flex items-center gap-2">
+                  <Checkbox
+                    checked={isAllSelected}
+                    onCheckedChange={toggleSelectAll}
+                    id="mobile-select-all"
+                  />
+                  <Label htmlFor="mobile-select-all" className="text-xs text-muted-foreground cursor-pointer">
+                    Select all ({applications.length})
+                  </Label>
+                </div>
+                <span>Total: {total}</span>
+              </div>
+
+              {applications.map((app) => {
+                const { roleTitle, companyName } = getJobDetails(app.role_id);
                 const isSelected = selectedRowIds.has(app.id);
 
                 return (
-                  <TableRow
+                  <div
                     key={app.id}
                     className={cn(
-                      "hover:bg-muted/40 transition-colors border-border/50 group",
-                      isSelected && "bg-primary/5"
+                      "p-4 space-y-3 transition-colors",
+                      isSelected ? "bg-primary/5" : "hover:bg-muted/20"
                     )}
                   >
-                    <TableCell className="pl-4 py-3.5">
-                      <Checkbox
-                        checked={isSelected}
-                        onCheckedChange={(checked) => {
-                          const next = new Set(selectedRowIds);
-                          if (checked) next.add(app.id);
-                          else next.delete(app.id);
-                          setSelectedRowIds(next);
-                        }}
-                        aria-label={`Select ${companyName}`}
-                      />
-                    </TableCell>
-                    <TableCell className="font-semibold text-sm text-foreground py-3.5">
+                    {/* Header Row: Checkbox + Company + Status Badge */}
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <Checkbox
+                          checked={isSelected}
+                          onCheckedChange={() => toggleRow(app.id)}
+                          aria-label={`Select ${companyName}`}
+                        />
+                        <Link
+                          href={`/applications/${app.id}`}
+                          className="font-semibold text-sm text-foreground hover:text-primary transition-colors truncate"
+                        >
+                          {companyName}
+                        </Link>
+                      </div>
+                      <StatusBadge status={app.status} size="sm" className="shrink-0" />
+                    </div>
+
+                    {/* Role Title Link */}
+                    <div>
                       <Link
                         href={`/applications/${app.id}`}
-                        className="hover:text-primary transition-colors inline-block max-w-[160px] truncate"
-                      >
-                        {companyName}
-                      </Link>
-                    </TableCell>
-                    <TableCell className="text-sm text-muted-foreground py-3.5">
-                      <Link
-                        href={`/applications/${app.id}`}
-                        className="hover:text-foreground transition-colors inline-block max-w-[200px] truncate"
+                        className="text-xs text-muted-foreground hover:text-foreground font-medium transition-colors block truncate"
                       >
                         {roleTitle}
                       </Link>
-                    </TableCell>
-                    <TableCell className="py-3.5">
-                      <StatusBadge status={app.status} size="sm" />
-                    </TableCell>
-                    <TableCell className="text-xs text-muted-foreground hidden sm:table-cell py-3.5 tabular-nums">
-                      {app.applied_date ? new Date(app.applied_date).toLocaleDateString() : "—"}
-                    </TableCell>
-                    <TableCell className="text-xs text-muted-foreground hidden md:table-cell py-3.5">
-                      {app.contact_person ? (
-                        <span className="inline-flex items-center gap-1 max-w-[130px] truncate">
+                    </div>
+
+                    {/* Metadata Strip */}
+                    <div className="flex flex-wrap items-center gap-y-1 gap-x-3 text-[11px] text-muted-foreground pt-0.5">
+                      <span className="inline-flex items-center gap-1">
+                        <Calendar className="h-3 w-3 text-muted-foreground/70" />
+                        {app.applied_date
+                          ? `Applied ${new Date(app.applied_date).toLocaleDateString()}`
+                          : "Date not recorded"}
+                      </span>
+
+                      {app.contact_person && (
+                        <span className="inline-flex items-center gap-1 max-w-[140px] truncate">
                           <User className="h-3 w-3 text-muted-foreground/70 shrink-0" />
                           {app.contact_person}
                         </span>
-                      ) : (
-                        "—"
                       )}
-                    </TableCell>
-                    <TableCell className="hidden lg:table-cell py-3.5">
-                      {app.reply_received ? (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+
+                      {app.reply_received && (
+                        <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-medium">
                           <CheckCircle2 className="h-3 w-3" />
-                          Yes
+                          Replied
                         </span>
-                      ) : (
-                        <span className="text-xs text-muted-foreground">No</span>
                       )}
-                    </TableCell>
-                    <TableCell className="text-xs text-muted-foreground text-right pr-4 py-3.5 tabular-nums">
-                      {new Date(app.updated_at).toLocaleDateString()}
-                    </TableCell>
-                    <TableCell className="py-3.5 pr-3 text-right">
+                    </div>
+
+                    {/* Bottom Action Row */}
+                    <div className="flex items-center justify-between pt-2 border-t border-border/40 text-[11px] text-muted-foreground">
+                      <span>Updated {new Date(app.updated_at).toLocaleDateString()}</span>
                       <Link
                         href={`/applications/${app.id}`}
-                        className={cn(
-                          buttonVariants({ variant: "ghost", size: "icon-xs" }),
-                          "text-muted-foreground hover:text-foreground opacity-60 group-hover:opacity-100 transition-opacity"
-                        )}
-                        title="View details"
+                        className="text-primary hover:underline font-medium inline-flex items-center gap-1"
                       >
-                        <ArrowRight className="h-3.5 w-3.5" />
+                        Details <ArrowRight className="h-3 w-3" />
                       </Link>
-                    </TableCell>
-                  </TableRow>
+                    </div>
+                  </div>
                 );
-              })
-            )}
-          </TableBody>
-        </Table>
+              })}
+            </div>
+          </>
+        )}
 
         {/* Pagination Section */}
         {total > 0 && (

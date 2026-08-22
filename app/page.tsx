@@ -454,71 +454,108 @@ async function FollowUpApplicationsSection() {
 
   return (
     <div className={cn(enter, "rounded-xl border border-border/70 bg-card overflow-hidden")}>
-      <Table>
-        <TableHeader>
-          <TableRow className="hover:bg-transparent border-border/60">
-            <TableHead className="text-xs font-semibold text-muted-foreground h-9">Company</TableHead>
-            <TableHead className="text-xs font-semibold text-muted-foreground h-9">Role</TableHead>
-            <TableHead className="text-xs font-semibold text-muted-foreground h-9">Status</TableHead>
-            <TableHead className="text-xs font-semibold text-muted-foreground h-9 hidden sm:table-cell text-right">
-              Last Updated
-            </TableHead>
-            <TableHead className="text-xs font-semibold text-muted-foreground h-9 w-[40px]"></TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {followUpApplications.length === 0 ? (
-            <TableRow>
-              <TableCell colSpan={5} className="py-10 text-center">
-                <div className="flex flex-col items-center justify-center gap-1.5 text-muted-foreground">
-                  <CheckCircle2 className="h-6 w-6 text-emerald-500/80" />
-                  <p className="text-xs font-medium text-foreground">All caught up!</p>
-                  <p className="text-[11px]">No applications currently pending follow-up.</p>
-                </div>
-              </TableCell>
-            </TableRow>
-          ) : (
-            followUpApplications.map((app) => {
+      {followUpApplications.length === 0 ? (
+        <div className="py-10 text-center">
+          <div className="flex flex-col items-center justify-center gap-1.5 text-muted-foreground">
+            <CheckCircle2 className="h-6 w-6 text-emerald-500/80" />
+            <p className="text-xs font-medium text-foreground">All caught up!</p>
+            <p className="text-[11px]">No applications currently pending follow-up.</p>
+          </div>
+        </div>
+      ) : (
+        <>
+          {/* Desktop Table View */}
+          <div className="hidden sm:block">
+            <Table>
+              <TableHeader>
+                <TableRow className="hover:bg-transparent border-border/60">
+                  <TableHead className="text-xs font-semibold text-muted-foreground h-9">Company</TableHead>
+                  <TableHead className="text-xs font-semibold text-muted-foreground h-9">Role</TableHead>
+                  <TableHead className="text-xs font-semibold text-muted-foreground h-9">Status</TableHead>
+                  <TableHead className="text-xs font-semibold text-muted-foreground h-9 text-right">
+                    Last Updated
+                  </TableHead>
+                  <TableHead className="text-xs font-semibold text-muted-foreground h-9 w-[40px]"></TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {followUpApplications.map((app) => {
+                  const role = roles.find((r) => r.id === app.role_id);
+                  const company = role ? companies.find((c) => c.id === role.company_id) : null;
+
+                  return (
+                    <TableRow key={app.id} className="hover:bg-muted/40 transition-colors border-border/50">
+                      <TableCell className="font-medium text-sm text-foreground py-3">
+                        <Link
+                          href={`/applications/${app.id}`}
+                          className="hover:text-primary transition-colors inline-block max-w-[160px] truncate"
+                        >
+                          {company?.name || "Unknown company"}
+                        </Link>
+                      </TableCell>
+                      <TableCell className="text-sm text-muted-foreground py-3">
+                        <span className="inline-block max-w-[180px] truncate">{role?.title || "Unknown role"}</span>
+                      </TableCell>
+                      <TableCell className="py-3">
+                        <StatusBadge status={app.status} size="sm" />
+                      </TableCell>
+                      <TableCell className="text-xs text-muted-foreground text-right py-3 tabular-nums">
+                        {new Date(app.updated_at).toLocaleDateString()}
+                      </TableCell>
+                      <TableCell className="py-3 text-right">
+                        <Link
+                          href={`/applications/${app.id}`}
+                          className={cn(
+                            buttonVariants({ variant: "ghost", size: "icon-xs" }),
+                            "text-muted-foreground hover:text-foreground"
+                          )}
+                          title="View details"
+                        >
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </Link>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
+          </div>
+
+          {/* Mobile Card View */}
+          <div className="sm:hidden divide-y divide-border/50">
+            {followUpApplications.map((app) => {
               const role = roles.find((r) => r.id === app.role_id);
               const company = role ? companies.find((c) => c.id === role.company_id) : null;
 
               return (
-                <TableRow key={app.id} className="hover:bg-muted/40 transition-colors border-border/50">
-                  <TableCell className="font-medium text-sm text-foreground py-3">
+                <div key={app.id} className="p-3.5 space-y-2 hover:bg-muted/20 transition-colors">
+                  <div className="flex items-start justify-between gap-2">
                     <Link
                       href={`/applications/${app.id}`}
-                      className="hover:text-primary transition-colors inline-block max-w-[160px] truncate"
+                      className="font-semibold text-sm text-foreground hover:text-primary transition-colors truncate"
                     >
                       {company?.name || "Unknown company"}
                     </Link>
-                  </TableCell>
-                  <TableCell className="text-sm text-muted-foreground py-3">
-                    <span className="inline-block max-w-[180px] truncate">{role?.title || "Unknown role"}</span>
-                  </TableCell>
-                  <TableCell className="py-3">
-                    <StatusBadge status={app.status} size="sm" />
-                  </TableCell>
-                  <TableCell className="text-xs text-muted-foreground hidden sm:table-cell text-right py-3 tabular-nums">
-                    {new Date(app.updated_at).toLocaleDateString()}
-                  </TableCell>
-                  <TableCell className="py-3 text-right">
+                    <StatusBadge status={app.status} size="sm" className="shrink-0" />
+                  </div>
+                  <div className="text-xs text-muted-foreground truncate">
+                    {role?.title || "Unknown role"}
+                  </div>
+                  <div className="flex items-center justify-between pt-1 border-t border-border/40 text-[11px] text-muted-foreground">
+                    <span>Updated {new Date(app.updated_at).toLocaleDateString()}</span>
                     <Link
                       href={`/applications/${app.id}`}
-                      className={cn(
-                        buttonVariants({ variant: "ghost", size: "icon-xs" }),
-                        "text-muted-foreground hover:text-foreground"
-                      )}
-                      title="View details"
+                      className="text-primary hover:underline font-medium inline-flex items-center gap-1"
                     >
-                      <ArrowRight className="h-3.5 w-3.5" />
+                      Details <ArrowRight className="h-3 w-3" />
                     </Link>
-                  </TableCell>
-                </TableRow>
+                  </div>
+                </div>
               );
-            })
-          )}
-        </TableBody>
-      </Table>
+            })}
+          </div>
+        </>
+      )}
     </div>
   );
 }
@@ -540,83 +577,122 @@ async function RecentApplicationsSection() {
 
   return (
     <div className={cn(enter, "rounded-xl border border-border/70 bg-card overflow-hidden")}>
-      <Table>
-        <TableHeader>
-          <TableRow className="hover:bg-transparent border-border/60">
-            <TableHead className="text-xs font-semibold text-muted-foreground h-9">Company</TableHead>
-            <TableHead className="text-xs font-semibold text-muted-foreground h-9">Role</TableHead>
-            <TableHead className="text-xs font-semibold text-muted-foreground h-9">Status</TableHead>
-            <TableHead className="text-xs font-semibold text-muted-foreground h-9 hidden sm:table-cell">Applied</TableHead>
-            <TableHead className="text-xs font-semibold text-muted-foreground h-9 hidden md:table-cell text-right">
-              Updated
-            </TableHead>
-            <TableHead className="text-xs font-semibold text-muted-foreground h-9 w-[40px]"></TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {recentApplications.length === 0 ? (
-            <TableRow>
-              <TableCell colSpan={6} className="py-12 text-center">
-                <div className="flex flex-col items-center justify-center gap-2">
-                  <Inbox className="h-7 w-7 text-muted-foreground/40" />
-                  <p className="text-sm font-medium text-foreground">No applications tracked yet</p>
-                  <p className="text-xs text-muted-foreground max-w-xs">
-                    Start by recording your first job application.
-                  </p>
-                  <Link
-                    href="/applications/new"
-                    className={cn(buttonVariants({ variant: "outline", size: "sm" }), "mt-2 text-xs")}
-                  >
-                    Track Application
-                  </Link>
-                </div>
-              </TableCell>
-            </TableRow>
-          ) : (
-            recentApplications.map((app) => {
+      {recentApplications.length === 0 ? (
+        <div className="py-12 text-center">
+          <div className="flex flex-col items-center justify-center gap-2">
+            <Inbox className="h-7 w-7 text-muted-foreground/40" />
+            <p className="text-sm font-medium text-foreground">No applications tracked yet</p>
+            <p className="text-xs text-muted-foreground max-w-xs">
+              Start by recording your first job application.
+            </p>
+            <Link
+              href="/applications/new"
+              className={cn(buttonVariants({ variant: "outline", size: "sm" }), "mt-2 text-xs")}
+            >
+              Track Application
+            </Link>
+          </div>
+        </div>
+      ) : (
+        <>
+          {/* Desktop Table View */}
+          <div className="hidden sm:block">
+            <Table>
+              <TableHeader>
+                <TableRow className="hover:bg-transparent border-border/60">
+                  <TableHead className="text-xs font-semibold text-muted-foreground h-9">Company</TableHead>
+                  <TableHead className="text-xs font-semibold text-muted-foreground h-9">Role</TableHead>
+                  <TableHead className="text-xs font-semibold text-muted-foreground h-9">Status</TableHead>
+                  <TableHead className="text-xs font-semibold text-muted-foreground h-9">Applied</TableHead>
+                  <TableHead className="text-xs font-semibold text-muted-foreground h-9 text-right">
+                    Updated
+                  </TableHead>
+                  <TableHead className="text-xs font-semibold text-muted-foreground h-9 w-[40px]"></TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {recentApplications.map((app) => {
+                  const role = roles.find((r) => r.id === app.role_id);
+                  const company = role ? companies.find((c) => c.id === role.company_id) : null;
+
+                  return (
+                    <TableRow key={app.id} className="hover:bg-muted/40 transition-colors border-border/50">
+                      <TableCell className="font-medium text-sm text-foreground py-3">
+                        <Link
+                          href={`/applications/${app.id}`}
+                          className="hover:text-primary transition-colors inline-block max-w-[160px] truncate"
+                        >
+                          {company?.name || "Unknown company"}
+                        </Link>
+                      </TableCell>
+                      <TableCell className="text-sm text-muted-foreground py-3">
+                        <span className="inline-block max-w-[180px] truncate">{role?.title || "Unknown role"}</span>
+                      </TableCell>
+                      <TableCell className="py-3">
+                        <StatusBadge status={app.status} size="sm" />
+                      </TableCell>
+                      <TableCell className="text-xs text-muted-foreground py-3 tabular-nums">
+                        {app.applied_date ? new Date(app.applied_date).toLocaleDateString() : "—"}
+                      </TableCell>
+                      <TableCell className="text-xs text-muted-foreground text-right py-3 tabular-nums">
+                        {new Date(app.updated_at).toLocaleDateString()}
+                      </TableCell>
+                      <TableCell className="py-3 text-right">
+                        <Link
+                          href={`/applications/${app.id}`}
+                          className={cn(
+                            buttonVariants({ variant: "ghost", size: "icon-xs" }),
+                            "text-muted-foreground hover:text-foreground"
+                          )}
+                          title="View details"
+                        >
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </Link>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
+          </div>
+
+          {/* Mobile Card View */}
+          <div className="sm:hidden divide-y divide-border/50">
+            {recentApplications.map((app) => {
               const role = roles.find((r) => r.id === app.role_id);
               const company = role ? companies.find((c) => c.id === role.company_id) : null;
 
               return (
-                <TableRow key={app.id} className="hover:bg-muted/40 transition-colors border-border/50">
-                  <TableCell className="font-medium text-sm text-foreground py-3">
+                <div key={app.id} className="p-3.5 space-y-2 hover:bg-muted/20 transition-colors">
+                  <div className="flex items-start justify-between gap-2">
                     <Link
                       href={`/applications/${app.id}`}
-                      className="hover:text-primary transition-colors inline-block max-w-[160px] truncate"
+                      className="font-semibold text-sm text-foreground hover:text-primary transition-colors truncate"
                     >
                       {company?.name || "Unknown company"}
                     </Link>
-                  </TableCell>
-                  <TableCell className="text-sm text-muted-foreground py-3">
-                    <span className="inline-block max-w-[180px] truncate">{role?.title || "Unknown role"}</span>
-                  </TableCell>
-                  <TableCell className="py-3">
-                    <StatusBadge status={app.status} size="sm" />
-                  </TableCell>
-                  <TableCell className="text-xs text-muted-foreground hidden sm:table-cell py-3 tabular-nums">
-                    {app.applied_date ? new Date(app.applied_date).toLocaleDateString() : "—"}
-                  </TableCell>
-                  <TableCell className="text-xs text-muted-foreground hidden md:table-cell text-right py-3 tabular-nums">
-                    {new Date(app.updated_at).toLocaleDateString()}
-                  </TableCell>
-                  <TableCell className="py-3 text-right">
+                    <StatusBadge status={app.status} size="sm" className="shrink-0" />
+                  </div>
+                  <div className="text-xs text-muted-foreground truncate">
+                    {role?.title || "Unknown role"}
+                  </div>
+                  <div className="flex items-center justify-between pt-1 border-t border-border/40 text-[11px] text-muted-foreground">
+                    <span>
+                      {app.applied_date ? `Applied ${new Date(app.applied_date).toLocaleDateString()}` : "No date"}
+                    </span>
                     <Link
                       href={`/applications/${app.id}`}
-                      className={cn(
-                        buttonVariants({ variant: "ghost", size: "icon-xs" }),
-                        "text-muted-foreground hover:text-foreground"
-                      )}
-                      title="View details"
+                      className="text-primary hover:underline font-medium inline-flex items-center gap-1"
                     >
-                      <ArrowRight className="h-3.5 w-3.5" />
+                      Details <ArrowRight className="h-3 w-3" />
                     </Link>
-                  </TableCell>
-                </TableRow>
+                  </div>
+                </div>
               );
-            })
-          )}
-        </TableBody>
-      </Table>
+            })}
+          </div>
+        </>
+      )}
     </div>
   );
 }

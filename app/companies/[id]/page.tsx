@@ -234,49 +234,85 @@ export default async function CompanyDetailsPage({ params }: PageProps) {
                 No applications tracked for this company yet.
               </div>
             ) : (
-              <Table>
-                <TableHeader>
-                  <TableRow className="hover:bg-transparent border-border/60 bg-muted/20">
-                    <TableHead className="text-xs font-semibold text-muted-foreground pl-5">Role</TableHead>
-                    <TableHead className="text-xs font-semibold text-muted-foreground">Status</TableHead>
-                    <TableHead className="text-xs font-semibold text-muted-foreground">Applied</TableHead>
-                    <TableHead className="text-xs font-semibold text-muted-foreground text-right">Updated</TableHead>
-                    <TableHead className="w-[44px]"></TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
+              <>
+                {/* Desktop Table View */}
+                <div className="hidden sm:block">
+                  <Table>
+                    <TableHeader>
+                      <TableRow className="hover:bg-transparent border-border/60 bg-muted/20">
+                        <TableHead className="text-xs font-semibold text-muted-foreground pl-5">Role</TableHead>
+                        <TableHead className="text-xs font-semibold text-muted-foreground">Status</TableHead>
+                        <TableHead className="text-xs font-semibold text-muted-foreground">Applied</TableHead>
+                        <TableHead className="text-xs font-semibold text-muted-foreground text-right">Updated</TableHead>
+                        <TableHead className="w-[44px]"></TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {companyApplications.map((app) => (
+                        <TableRow key={app.id} className="hover:bg-muted/40 transition-colors border-border/50 group">
+                          <TableCell className="font-semibold text-sm text-foreground py-3.5 pl-5">
+                            <Link href={`/applications/${app.id}`} className="hover:text-primary transition-colors">
+                              {getRoleTitle(app.role_id)}
+                            </Link>
+                          </TableCell>
+                          <TableCell className="py-3.5">
+                            <StatusBadge status={app.status} size="sm" />
+                          </TableCell>
+                          <TableCell className="text-xs text-muted-foreground py-3.5 tabular-nums">
+                            {app.applied_date ? new Date(app.applied_date).toLocaleDateString() : "—"}
+                          </TableCell>
+                          <TableCell className="text-xs text-muted-foreground text-right py-3.5 tabular-nums">
+                            {new Date(app.updated_at).toLocaleDateString()}
+                          </TableCell>
+                          <TableCell className="py-3.5 pr-3 text-right">
+                            <Link
+                              href={`/applications/${app.id}`}
+                              className={cn(
+                                buttonVariants({ variant: "ghost", size: "icon-xs" }),
+                                "text-muted-foreground hover:text-foreground opacity-60 group-hover:opacity-100 transition-opacity"
+                              )}
+                              title="View details"
+                            >
+                              <ArrowRight className="h-3.5 w-3.5" />
+                            </Link>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+
+                {/* Mobile Card View */}
+                <div className="sm:hidden divide-y divide-border/50">
                   {companyApplications.map((app) => (
-                    <TableRow key={app.id} className="hover:bg-muted/40 transition-colors border-border/50 group">
-                      <TableCell className="font-semibold text-sm text-foreground py-3.5 pl-5">
-                        <Link href={`/applications/${app.id}`} className="hover:text-primary transition-colors">
-                          {getRoleTitle(app.role_id)}
-                        </Link>
-                      </TableCell>
-                      <TableCell className="py-3.5">
-                        <StatusBadge status={app.status} size="sm" />
-                      </TableCell>
-                      <TableCell className="text-xs text-muted-foreground py-3.5 tabular-nums">
-                        {app.applied_date ? new Date(app.applied_date).toLocaleDateString() : "—"}
-                      </TableCell>
-                      <TableCell className="text-xs text-muted-foreground text-right py-3.5 tabular-nums">
-                        {new Date(app.updated_at).toLocaleDateString()}
-                      </TableCell>
-                      <TableCell className="py-3.5 pr-3 text-right">
+                    <div key={app.id} className="p-4 space-y-2.5 hover:bg-muted/20 transition-colors">
+                      <div className="flex items-start justify-between gap-2">
                         <Link
                           href={`/applications/${app.id}`}
-                          className={cn(
-                            buttonVariants({ variant: "ghost", size: "icon-xs" }),
-                            "text-muted-foreground hover:text-foreground opacity-60 group-hover:opacity-100 transition-opacity"
-                          )}
-                          title="View details"
+                          className="font-semibold text-sm text-foreground hover:text-primary transition-colors truncate"
                         >
-                          <ArrowRight className="h-3.5 w-3.5" />
+                          {getRoleTitle(app.role_id)}
                         </Link>
-                      </TableCell>
-                    </TableRow>
+                        <StatusBadge status={app.status} size="sm" className="shrink-0" />
+                      </div>
+                      <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+                        <span>
+                          {app.applied_date ? `Applied ${new Date(app.applied_date).toLocaleDateString()}` : "No applied date"}
+                        </span>
+                        <span>Updated {new Date(app.updated_at).toLocaleDateString()}</span>
+                      </div>
+                      <div className="pt-1.5 border-t border-border/40 text-right">
+                        <Link
+                          href={`/applications/${app.id}`}
+                          className="text-xs font-medium text-primary hover:underline inline-flex items-center gap-1"
+                        >
+                          View Application <ArrowRight className="h-3 w-3" />
+                        </Link>
+                      </div>
+                    </div>
                   ))}
-                </TableBody>
-              </Table>
+                </div>
+              </>
             )}
           </div>
         </div>
