@@ -20,6 +20,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Separator } from "@/components/ui/separator";
 import { toast } from "sonner";
 
 const STATUSES = [
@@ -145,147 +146,159 @@ export function ApplicationForm({ roles, companies, initialData }: ApplicationFo
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-        {/* Role Selection */}
-        <div className="space-y-1.5 sm:col-span-2">
-          <Label htmlFor="role_id" className="text-xs font-medium text-foreground">
-            Target Job Role *
-          </Label>
-          <Controller
-            control={control}
-            name="role_id"
-            render={({ field }) => (
-              <Select
-                onValueChange={field.onChange}
-                defaultValue={field.value}
-                disabled={!!initialData}
-              >
-                <SelectTrigger id="role_id" className="h-10 text-xs sm:text-sm bg-background">
-                  <SelectValue placeholder="Select target company & role…" />
-                </SelectTrigger>
-                <SelectContent>
-                  {roles.map((role) => (
-                    <SelectItem key={role.id} value={role.id} label={getRoleLabel(role)} className="text-xs sm:text-sm">
-                      {getRoleLabel(role)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            )}
-          />
-          {errors.role_id && (
-            <p className="text-xs font-medium text-destructive">{errors.role_id.message}</p>
-          )}
-        </div>
-
-        {/* Status */}
-        <div className="space-y-1.5">
-          <Label htmlFor="status" className="text-xs font-medium text-foreground">
-            Current Stage *
-          </Label>
-          <Controller
-            control={control}
-            name="status"
-            render={({ field }) => (
-              <Select onValueChange={field.onChange} defaultValue={field.value}>
-                <SelectTrigger id="status" className="h-10 text-xs sm:text-sm bg-background">
-                  <SelectValue placeholder="Select status" />
-                </SelectTrigger>
-                <SelectContent>
-                  {STATUSES.map((s) => (
-                    <SelectItem key={s} value={s} className="text-xs sm:text-sm">
-                      {s}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            )}
-          />
-        </div>
-
-        {/* Applied Date */}
-        <div className="space-y-1.5">
-          <Label htmlFor="applied_date" className="text-xs font-medium text-foreground">
-            Date Applied
-          </Label>
-          <Input
-            id="applied_date"
-            type="date"
-            className="h-10 text-xs sm:text-sm bg-background"
-            {...register("applied_date")}
-          />
-        </div>
-
-        {/* Contact Person */}
-        <div className="space-y-1.5">
-          <Label htmlFor="contact_person" className="text-xs font-medium text-foreground">
-            Recruiter / Contact Name
-          </Label>
-          <Input
-            id="contact_person"
-            placeholder="e.g. Sarah Jenkins"
-            className="h-10 text-xs sm:text-sm bg-background"
-            {...register("contact_person")}
-          />
-        </div>
-
-        {/* Contact Info */}
-        <div className="space-y-1.5">
-          <Label htmlFor="contact_info" className="text-xs font-medium text-foreground">
-            Contact Email / Phone
-          </Label>
-          <Input
-            id="contact_info"
-            placeholder="e.g. sarah.recruiter@company.com"
-            className="h-10 text-xs sm:text-sm bg-background"
-            {...register("contact_info")}
-          />
-        </div>
-
-        {/* Reply Received */}
-        <div className="sm:col-span-2 space-y-3 pt-2">
-          <div className="flex items-center gap-2">
+      {/* --- Target Role & Pipeline Stage --- */}
+      <div className="space-y-3">
+        <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+          Target Role & Pipeline Stage
+        </h3>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="space-y-1.5 sm:col-span-2">
+            <Label htmlFor="role_id" className="text-xs font-medium text-foreground">
+              Target Job Role *
+            </Label>
             <Controller
               control={control}
-              name="reply_received"
+              name="role_id"
               render={({ field }) => (
-                <Checkbox
-                  id="reply_received"
-                  checked={field.value}
-                  onCheckedChange={field.onChange}
-                />
+                <Select
+                  onValueChange={field.onChange}
+                  defaultValue={field.value}
+                  disabled={!!initialData}
+                >
+                  <SelectTrigger id="role_id" className="h-10 text-xs sm:text-sm bg-background border-input">
+                    <SelectValue placeholder="Select target company & role…" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {roles.map((role) => (
+                      <SelectItem key={role.id} value={role.id} label={getRoleLabel(role)} className="text-xs sm:text-sm">
+                        {getRoleLabel(role)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               )}
             />
-            <Label htmlFor="reply_received" className="text-xs text-foreground cursor-pointer">
-              Company has sent a response / reply
-            </Label>
+            {errors.role_id && (
+              <p className="text-xs font-medium text-destructive">{errors.role_id.message}</p>
+            )}
           </div>
 
-          {replyReceived && (
-            <div className="space-y-1.5 animate-in fade-in duration-150">
-              <Label htmlFor="last_reply_date" className="text-xs font-medium text-foreground">
-                Date of Response
-              </Label>
-              <Input
-                id="last_reply_date"
-                type="date"
-                className="h-10 text-xs sm:text-sm bg-background sm:w-1/2"
-                {...register("last_reply_date")}
-              />
-            </div>
-          )}
+          <div className="space-y-1.5">
+            <Label htmlFor="status" className="text-xs font-medium text-foreground">
+              Current Stage *
+            </Label>
+            <Controller
+              control={control}
+              name="status"
+              render={({ field }) => (
+                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                  <SelectTrigger id="status" className="h-10 text-xs sm:text-sm bg-background border-input">
+                    <SelectValue placeholder="Select status" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {STATUSES.map((s) => (
+                      <SelectItem key={s} value={s} className="text-xs sm:text-sm">
+                        {s}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="applied_date" className="text-xs font-medium text-foreground">
+              Date Applied
+            </Label>
+            <Input
+              id="applied_date"
+              type="date"
+              className="h-10 text-xs sm:text-sm bg-background border-input"
+              {...register("applied_date")}
+            />
+          </div>
         </div>
       </div>
 
-      {/* Notes */}
-      <div className="space-y-1.5 pt-2">
+      <Separator className="border-border/60" />
+
+      {/* --- Contact & Response Details --- */}
+      <div className="space-y-3">
+        <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+          Recruiter & Response Information
+        </h3>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="space-y-1.5">
+            <Label htmlFor="contact_person" className="text-xs font-medium text-foreground">
+              Recruiter / Contact Name
+            </Label>
+            <Input
+              id="contact_person"
+              placeholder="e.g. Sarah Jenkins"
+              className="h-10 text-xs sm:text-sm bg-background border-input"
+              {...register("contact_person")}
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="contact_info" className="text-xs font-medium text-foreground">
+              Contact Email / Phone
+            </Label>
+            <Input
+              id="contact_info"
+              placeholder="e.g. sarah.recruiter@company.com"
+              className="h-10 text-xs sm:text-sm bg-background border-input"
+              {...register("contact_info")}
+            />
+          </div>
+
+          <div className="sm:col-span-2 space-y-3 pt-1">
+            <div className="flex items-center gap-2">
+              <Controller
+                control={control}
+                name="reply_received"
+                render={({ field }) => (
+                  <Checkbox
+                    id="reply_received"
+                    checked={field.value}
+                    onCheckedChange={field.onChange}
+                  />
+                )}
+              />
+              <Label htmlFor="reply_received" className="text-xs text-foreground cursor-pointer font-medium">
+                Company has sent a response / reply
+              </Label>
+            </div>
+
+            {replyReceived && (
+              <div className="space-y-1.5 animate-in fade-in duration-150">
+                <Label htmlFor="last_reply_date" className="text-xs font-medium text-foreground">
+                  Date of Response
+                </Label>
+                <Input
+                  id="last_reply_date"
+                  type="date"
+                  className="h-10 text-xs sm:text-sm bg-background border-input sm:w-1/2"
+                  {...register("last_reply_date")}
+                />
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <Separator className="border-border/60" />
+
+      {/* --- Notes --- */}
+      <div className="space-y-1.5">
         <Label htmlFor="notes" className="text-xs font-medium text-foreground">
           Application Notes & Preparation
         </Label>
         <Textarea
           id="notes"
           placeholder="Initial recruiter impressions, interview question prep, custom resume version notes…"
-          className="resize-none text-xs sm:text-sm bg-background"
+          className="resize-none text-xs sm:text-sm bg-background border-input"
           rows={3}
           {...register("notes")}
         />

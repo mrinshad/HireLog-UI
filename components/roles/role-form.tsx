@@ -19,6 +19,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Separator } from "@/components/ui/separator";
 import { toast } from "sonner";
 
 const formSchema = z.object({
@@ -98,111 +99,120 @@ export function RoleForm({ companies, initialData }: RoleFormProps) {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-        <div className="space-y-1.5 md:col-span-2">
-          <Label htmlFor="company_id" className="text-xs font-medium text-foreground">
-            Target Company *
-          </Label>
-          <Controller
-            control={control}
-            name="company_id"
-            render={({ field }) => (
-              <Select
-                onValueChange={(val) => { if (val) field.onChange(val); }}
-                defaultValue={field.value}
-              >
-                <SelectTrigger id="company_id" className="h-10 text-xs sm:text-sm bg-background">
-                  <SelectValue placeholder="Select target company" />
-                </SelectTrigger>
-                <SelectContent>
-                  {companies.map((company) => (
-                    <SelectItem
-                      key={company.id}
-                      value={company.id}
-                      label={company.name}
-                      className="text-xs sm:text-sm"
-                    >
-                      {company.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+      {/* --- Role Information --- */}
+      <div className="space-y-3">
+        <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+          Target Role Details
+        </h3>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="space-y-1.5 md:col-span-2">
+            <Label htmlFor="company_id" className="text-xs font-medium text-foreground">
+              Target Company *
+            </Label>
+            <Controller
+              control={control}
+              name="company_id"
+              render={({ field }) => (
+                <Select
+                  onValueChange={(val) => { if (val) field.onChange(val); }}
+                  defaultValue={field.value}
+                >
+                  <SelectTrigger id="company_id" className="h-10 text-xs sm:text-sm bg-background border-input">
+                    <SelectValue placeholder="Select target company" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {companies.map((company) => (
+                      <SelectItem
+                        key={company.id}
+                        value={company.id}
+                        label={company.name}
+                        className="text-xs sm:text-sm"
+                      >
+                        {company.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            />
+            {errors.company_id && (
+              <p className="text-xs font-medium text-destructive">{errors.company_id.message}</p>
             )}
-          />
-          {errors.company_id && (
-            <p className="text-xs font-medium text-destructive">{errors.company_id.message}</p>
-          )}
-        </div>
+          </div>
 
-        <div className="space-y-1.5 md:col-span-2">
-          <Label htmlFor="title" className="text-xs font-medium text-foreground">
-            Role Title *
-          </Label>
-          <Input
-            id="title"
-            placeholder="e.g. Senior Frontend Engineer, Staff Product Designer"
-            className="h-10 text-xs sm:text-sm bg-background"
-            {...register("title")}
-          />
-          {errors.title && (
-            <p className="text-xs font-medium text-destructive">{errors.title.message}</p>
-          )}
-        </div>
-
-        <div className="space-y-1.5">
-          <Label htmlFor="location" className="text-xs font-medium text-foreground">
-            Location
-          </Label>
-          <Input
-            id="location"
-            placeholder="e.g. Remote, San Francisco, CA"
-            className="h-10 text-xs sm:text-sm bg-background"
-            {...register("location")}
-          />
-        </div>
-
-        <div className="space-y-1.5">
-          <Label htmlFor="source" className="text-xs font-medium text-foreground">
-            Listing Source
-          </Label>
-          <Controller
-            control={control}
-            name="source"
-            render={({ field }) => (
-              <Select
-                onValueChange={(val) => field.onChange(val)}
-                defaultValue={field.value || undefined}
-              >
-                <SelectTrigger id="source" className="h-10 text-xs sm:text-sm bg-background">
-                  <SelectValue placeholder="Select job source" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="LinkedIn" className="text-xs sm:text-sm">LinkedIn</SelectItem>
-                  <SelectItem value="Company Website" className="text-xs sm:text-sm">Company Website</SelectItem>
-                  <SelectItem value="Referral" className="text-xs sm:text-sm">Referral</SelectItem>
-                  <SelectItem value="Indeed" className="text-xs sm:text-sm">Indeed</SelectItem>
-                  <SelectItem value="Wellfound" className="text-xs sm:text-sm">Wellfound</SelectItem>
-                  <SelectItem value="Other" className="text-xs sm:text-sm">Other</SelectItem>
-                </SelectContent>
-              </Select>
+          <div className="space-y-1.5 md:col-span-2">
+            <Label htmlFor="title" className="text-xs font-medium text-foreground">
+              Role Title *
+            </Label>
+            <Input
+              id="title"
+              placeholder="e.g. Senior Frontend Engineer, Staff Product Designer"
+              className="h-10 text-xs sm:text-sm bg-background border-input"
+              {...register("title")}
+            />
+            {errors.title && (
+              <p className="text-xs font-medium text-destructive">{errors.title.message}</p>
             )}
-          />
-        </div>
+          </div>
 
-        <div className="space-y-1.5 md:col-span-2">
-          <Label htmlFor="job_url" className="text-xs font-medium text-foreground">
-            Job Posting URL
-          </Label>
-          <Input
-            id="job_url"
-            placeholder="https://..."
-            type="url"
-            className="h-10 text-xs sm:text-sm bg-background"
-            {...register("job_url")}
-          />
+          <div className="space-y-1.5">
+            <Label htmlFor="location" className="text-xs font-medium text-foreground">
+              Location
+            </Label>
+            <Input
+              id="location"
+              placeholder="e.g. Remote, San Francisco, CA"
+              className="h-10 text-xs sm:text-sm bg-background border-input"
+              {...register("location")}
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="source" className="text-xs font-medium text-foreground">
+              Listing Source
+            </Label>
+            <Controller
+              control={control}
+              name="source"
+              render={({ field }) => (
+                <Select
+                  onValueChange={(val) => field.onChange(val)}
+                  defaultValue={field.value || undefined}
+                >
+                  <SelectTrigger id="source" className="h-10 text-xs sm:text-sm bg-background border-input">
+                    <SelectValue placeholder="Select job source" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="LinkedIn" className="text-xs sm:text-sm">LinkedIn</SelectItem>
+                    <SelectItem value="Company Website" className="text-xs sm:text-sm">Company Website</SelectItem>
+                    <SelectItem value="Referral" className="text-xs sm:text-sm">Referral</SelectItem>
+                    <SelectItem value="Indeed" className="text-xs sm:text-sm">Indeed</SelectItem>
+                    <SelectItem value="Wellfound" className="text-xs sm:text-sm">Wellfound</SelectItem>
+                    <SelectItem value="Other" className="text-xs sm:text-sm">Other</SelectItem>
+                  </SelectContent>
+                </Select>
+              )}
+            />
+          </div>
+
+          <div className="space-y-1.5 md:col-span-2">
+            <Label htmlFor="job_url" className="text-xs font-medium text-foreground">
+              Job Posting URL
+            </Label>
+            <Input
+              id="job_url"
+              placeholder="https://..."
+              type="url"
+              className="h-10 text-xs sm:text-sm bg-background border-input"
+              {...register("job_url")}
+            />
+          </div>
         </div>
       </div>
 
+      <Separator className="border-border/60" />
+
+      {/* --- Notes --- */}
       <div className="space-y-1.5">
         <Label htmlFor="notes" className="text-xs font-medium text-foreground">
           Role Requirements & Preparation Notes
@@ -210,7 +220,7 @@ export function RoleForm({ companies, initialData }: RoleFormProps) {
         <Textarea
           id="notes"
           placeholder="Required tech stack, salary range, team notes…"
-          className="resize-none text-xs sm:text-sm bg-background"
+          className="resize-none text-xs sm:text-sm bg-background border-input"
           rows={3}
           {...register("notes")}
         />
