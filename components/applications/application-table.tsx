@@ -333,7 +333,8 @@ export function ApplicationTable({
               <Table>
                 <TableHeader>
                   <TableRow className="hover:bg-transparent border-border/60 bg-muted/20">
-                    <TableHead className="text-xs font-semibold text-muted-foreground pl-5">Company</TableHead>
+                    <TableHead className="w-[44px] text-xs font-semibold text-muted-foreground pl-4 text-center">#</TableHead>
+                    <TableHead className="text-xs font-semibold text-muted-foreground">Company</TableHead>
                     <TableHead className="text-xs font-semibold text-muted-foreground">Role</TableHead>
                     <TableHead className="text-xs font-semibold text-muted-foreground">Status</TableHead>
                     <TableHead className="text-xs font-semibold text-muted-foreground">
@@ -352,15 +353,19 @@ export function ApplicationTable({
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {applications.map((app) => {
+                  {applications.map((app, index) => {
                     const { roleTitle, companyName } = getJobDetails(app.role_id);
+                    const rowNumber = offset + index + 1;
 
                     return (
                       <TableRow
                         key={app.id}
                         className="hover:bg-muted/40 transition-colors border-border/50 group"
                       >
-                        <TableCell className="font-semibold text-sm text-foreground py-3.5 pl-5">
+                        <TableCell className="text-xs text-muted-foreground/70 pl-4 py-3.5 text-center font-mono tabular-nums">
+                          {rowNumber}
+                        </TableCell>
+                        <TableCell className="font-semibold text-sm text-foreground py-3.5">
                           <Link
                             href={`/applications/${app.id}`}
                             className="hover:text-primary transition-colors inline-block max-w-[160px] truncate"
@@ -426,22 +431,28 @@ export function ApplicationTable({
 
             {/* ── MOBILE RESPONSIVE CARD VIEW (Visible on <md screens) ── */}
             <div className="md:hidden divide-y divide-border/50">
-              {applications.map((app) => {
+              {applications.map((app, index) => {
                 const { roleTitle, companyName } = getJobDetails(app.role_id);
+                const rowNumber = offset + index + 1;
 
                 return (
                   <div
                     key={app.id}
                     className="p-4 space-y-3 transition-colors hover:bg-muted/20"
                   >
-                    {/* Header Row: Company + Status Badge */}
+                    {/* Header Row: Number + Company + Status Badge */}
                     <div className="flex items-start justify-between gap-3">
-                      <Link
-                        href={`/applications/${app.id}`}
-                        className="font-semibold text-sm text-foreground hover:text-primary transition-colors truncate"
-                      >
-                        {companyName}
-                      </Link>
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="text-[11px] font-mono text-muted-foreground/70 font-semibold tabular-nums">
+                          #{rowNumber}
+                        </span>
+                        <Link
+                          href={`/applications/${app.id}`}
+                          className="font-semibold text-sm text-foreground hover:text-primary transition-colors truncate"
+                        >
+                          {companyName}
+                        </Link>
+                      </div>
                       <StatusBadge status={app.status} size="sm" className="shrink-0" />
                     </div>
 

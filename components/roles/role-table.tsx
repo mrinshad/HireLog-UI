@@ -277,7 +277,8 @@ export function RoleTable({ roles, companies, total, offset, pageSize }: RoleTab
               <Table>
                 <TableHeader>
                   <TableRow className="hover:bg-transparent border-border/60 bg-muted/20">
-                    <TableHead className="text-xs font-semibold text-muted-foreground pl-5">Role Title</TableHead>
+                    <TableHead className="w-[44px] text-xs font-semibold text-muted-foreground pl-4 text-center">#</TableHead>
+                    <TableHead className="text-xs font-semibold text-muted-foreground">Role Title</TableHead>
                     <TableHead className="text-xs font-semibold text-muted-foreground">Company</TableHead>
                     <TableHead className="text-xs font-semibold text-muted-foreground">Location</TableHead>
                     <TableHead className="text-xs font-semibold text-muted-foreground hidden sm:table-cell">Source</TableHead>
@@ -287,15 +288,19 @@ export function RoleTable({ roles, companies, total, offset, pageSize }: RoleTab
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {roles.map((role) => {
+                  {roles.map((role, index) => {
                     const company = getCompany(role.company_id);
+                    const rowNumber = offset + index + 1;
 
                     return (
                       <TableRow
                         key={role.id}
                         className="hover:bg-muted/40 transition-colors border-border/50 group"
                       >
-                        <TableCell className="font-semibold text-sm text-foreground py-3.5 pl-5">
+                        <TableCell className="text-xs text-muted-foreground/70 pl-4 py-3.5 text-center font-mono tabular-nums">
+                          {rowNumber}
+                        </TableCell>
+                        <TableCell className="font-semibold text-sm text-foreground py-3.5">
                           <Link
                             href={`/roles/${role.id}/edit`}
                             className="hover:text-primary transition-colors inline-block max-w-[200px] truncate"
@@ -377,22 +382,28 @@ export function RoleTable({ roles, companies, total, offset, pageSize }: RoleTab
 
             {/* ── MOBILE RESPONSIVE CARD VIEW (Visible on <md screens) ── */}
             <div className="md:hidden divide-y divide-border/50">
-              {roles.map((role) => {
+              {roles.map((role, index) => {
                 const company = getCompany(role.company_id);
+                const rowNumber = offset + index + 1;
 
                 return (
                   <div
                     key={role.id}
                     className="p-4 space-y-3 transition-colors hover:bg-muted/20"
                   >
-                    {/* Top Row: Title + External Link */}
+                    {/* Top Row: Number + Title + External Link */}
                     <div className="flex items-start justify-between gap-3">
-                      <Link
-                        href={`/roles/${role.id}/edit`}
-                        className="font-semibold text-sm text-foreground hover:text-primary transition-colors truncate"
-                      >
-                        {role.title}
-                      </Link>
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="text-[11px] font-mono text-muted-foreground/70 font-semibold tabular-nums">
+                          #{rowNumber}
+                        </span>
+                        <Link
+                          href={`/roles/${role.id}/edit`}
+                          className="font-semibold text-sm text-foreground hover:text-primary transition-colors truncate"
+                        >
+                          {role.title}
+                        </Link>
+                      </div>
 
                       {role.job_url && (
                         <a

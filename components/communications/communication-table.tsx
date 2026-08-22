@@ -263,7 +263,8 @@ export function CommunicationTable({
               <Table>
                 <TableHeader>
                   <TableRow className="hover:bg-transparent border-border/60 bg-muted/20">
-                    <TableHead className="text-xs font-semibold text-muted-foreground pl-5">Date</TableHead>
+                    <TableHead className="w-[44px] text-xs font-semibold text-muted-foreground pl-4 text-center">#</TableHead>
+                    <TableHead className="text-xs font-semibold text-muted-foreground">Date</TableHead>
                     <TableHead className="text-xs font-semibold text-muted-foreground">Type</TableHead>
                     <TableHead className="text-xs font-semibold text-muted-foreground">Direction</TableHead>
                     <TableHead className="text-xs font-semibold text-muted-foreground">Subject / Summary</TableHead>
@@ -273,15 +274,19 @@ export function CommunicationTable({
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {filteredComms.map((comm) => {
+                  {filteredComms.map((comm, index) => {
                     const { roleTitle, companyName, appId } = getAppDetails(comm.application_id);
+                    const rowNumber = offset + index + 1;
 
                     return (
                       <TableRow
                         key={comm.id}
                         className="hover:bg-muted/40 transition-colors border-border/50 group"
                       >
-                        <TableCell className="text-xs text-muted-foreground py-3.5 pl-5 tabular-nums">
+                        <TableCell className="text-xs text-muted-foreground/70 pl-4 py-3.5 text-center font-mono tabular-nums">
+                          {rowNumber}
+                        </TableCell>
+                        <TableCell className="text-xs text-muted-foreground py-3.5 tabular-nums">
                           {new Date(comm.communication_date).toLocaleDateString()}
                         </TableCell>
                         <TableCell className="py-3.5">
@@ -338,8 +343,9 @@ export function CommunicationTable({
 
             {/* ── MOBILE RESPONSIVE CARD VIEW (Visible on <md screens) ── */}
             <div className="md:hidden divide-y divide-border/50">
-              {filteredComms.map((comm) => {
+              {filteredComms.map((comm, index) => {
                 const { roleTitle, companyName, appId } = getAppDetails(comm.application_id);
+                const rowNumber = offset + index + 1;
 
                 return (
                   <div
@@ -348,10 +354,15 @@ export function CommunicationTable({
                   >
                     {/* Header Row: Date + Badges */}
                     <div className="flex items-start justify-between gap-2">
-                      <span className="text-xs text-muted-foreground flex items-center gap-1">
-                        <Calendar className="h-3 w-3" />
-                        {new Date(comm.communication_date).toLocaleDateString()}
-                      </span>
+                      <div className="flex items-center gap-2">
+                        <span className="text-[11px] font-mono text-muted-foreground/70 font-semibold tabular-nums">
+                          #{rowNumber}
+                        </span>
+                        <span className="text-xs text-muted-foreground flex items-center gap-1">
+                          <Calendar className="h-3 w-3" />
+                          {new Date(comm.communication_date).toLocaleDateString()}
+                        </span>
+                      </div>
 
                       <div className="flex items-center gap-1.5 shrink-0">
                         <Badge

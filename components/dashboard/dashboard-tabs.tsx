@@ -159,7 +159,8 @@ export function DashboardTabs({
                 <Table>
                   <TableHeader>
                     <TableRow className="hover:bg-transparent border-border/50 bg-muted/10">
-                      <TableHead className="text-xs font-semibold text-muted-foreground h-9 pl-5">Company</TableHead>
+                      <TableHead className="w-[44px] text-xs font-semibold text-muted-foreground h-9 pl-4 text-center">#</TableHead>
+                      <TableHead className="text-xs font-semibold text-muted-foreground h-9">Company</TableHead>
                       <TableHead className="text-xs font-semibold text-muted-foreground h-9">Role</TableHead>
                       <TableHead className="text-xs font-semibold text-muted-foreground h-9">Status</TableHead>
                       <TableHead className="text-xs font-semibold text-muted-foreground h-9 text-right pr-4">Updated</TableHead>
@@ -167,12 +168,16 @@ export function DashboardTabs({
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {followUpApplications.slice(0, 6).map((app) => {
+                    {followUpApplications.slice(0, 6).map((app, index) => {
                       const { roleTitle, companyName } = getJobDetails(app.role_id);
+                      const rowNumber = index + 1;
 
                       return (
                         <TableRow key={app.id} className="hover:bg-muted/40 transition-colors border-border/50 group">
-                          <TableCell className="font-semibold text-sm text-foreground py-3.5 pl-5">
+                          <TableCell className="text-xs text-muted-foreground/70 pl-4 py-3.5 text-center font-mono tabular-nums">
+                            {rowNumber}
+                          </TableCell>
+                          <TableCell className="font-semibold text-sm text-foreground py-3.5">
                             <Link
                               href={`/applications/${app.id}`}
                               className="hover:text-primary transition-colors inline-block max-w-[160px] truncate"
@@ -210,18 +215,24 @@ export function DashboardTabs({
 
               {/* Mobile Cards */}
               <div className="sm:hidden divide-y divide-border/50">
-                {followUpApplications.slice(0, 6).map((app) => {
+                {followUpApplications.slice(0, 6).map((app, index) => {
                   const { roleTitle, companyName } = getJobDetails(app.role_id);
+                  const rowNumber = index + 1;
 
                   return (
                     <div key={app.id} className="p-4 space-y-2.5 hover:bg-muted/20 transition-colors">
                       <div className="flex items-start justify-between gap-2">
-                        <Link
-                          href={`/applications/${app.id}`}
-                          className="font-semibold text-sm text-foreground hover:text-primary transition-colors truncate"
-                        >
-                          {companyName}
-                        </Link>
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span className="text-[11px] font-mono text-muted-foreground/70 font-semibold tabular-nums">
+                            #{rowNumber}
+                          </span>
+                          <Link
+                            href={`/applications/${app.id}`}
+                            className="font-semibold text-sm text-foreground hover:text-primary transition-colors truncate"
+                          >
+                            {companyName}
+                          </Link>
+                        </div>
                         <StatusBadge status={app.status} size="sm" className="shrink-0" />
                       </div>
                       <div className="text-xs text-muted-foreground truncate">{roleTitle}</div>
@@ -257,7 +268,8 @@ export function DashboardTabs({
                 <Table>
                   <TableHeader>
                     <TableRow className="hover:bg-transparent border-border/50 bg-muted/10">
-                      <TableHead className="text-xs font-semibold text-muted-foreground h-9 pl-5">Company</TableHead>
+                      <TableHead className="w-[44px] text-xs font-semibold text-muted-foreground h-9 pl-4 text-center">#</TableHead>
+                      <TableHead className="text-xs font-semibold text-muted-foreground h-9">Company</TableHead>
                       <TableHead className="text-xs font-semibold text-muted-foreground h-9">Role</TableHead>
                       <TableHead className="text-xs font-semibold text-muted-foreground h-9">Status</TableHead>
                       <TableHead className="text-xs font-semibold text-muted-foreground h-9">Applied Date</TableHead>
@@ -266,12 +278,16 @@ export function DashboardTabs({
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {recentApplications.slice(0, 6).map((app) => {
+                    {recentApplications.slice(0, 6).map((app, index) => {
                       const { roleTitle, companyName } = getJobDetails(app.role_id);
+                      const rowNumber = index + 1;
 
                       return (
                         <TableRow key={app.id} className="hover:bg-muted/40 transition-colors border-border/50 group">
-                          <TableCell className="font-semibold text-sm text-foreground py-3.5 pl-5">
+                          <TableCell className="text-xs text-muted-foreground/70 pl-4 py-3.5 text-center font-mono tabular-nums">
+                            {rowNumber}
+                          </TableCell>
+                          <TableCell className="font-semibold text-sm text-foreground py-3.5">
                             <Link
                               href={`/applications/${app.id}`}
                               className="hover:text-primary transition-colors inline-block max-w-[160px] truncate"
@@ -312,18 +328,24 @@ export function DashboardTabs({
 
               {/* Mobile Cards */}
               <div className="sm:hidden divide-y divide-border/50">
-                {recentApplications.slice(0, 6).map((app) => {
+                {recentApplications.slice(0, 6).map((app, index) => {
                   const { roleTitle, companyName } = getJobDetails(app.role_id);
+                  const rowNumber = index + 1;
 
                   return (
                     <div key={app.id} className="p-4 space-y-2.5 hover:bg-muted/20 transition-colors">
                       <div className="flex items-start justify-between gap-2">
-                        <Link
-                          href={`/applications/${app.id}`}
-                          className="font-semibold text-sm text-foreground hover:text-primary transition-colors truncate"
-                        >
-                          {companyName}
-                        </Link>
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span className="text-[11px] font-mono text-muted-foreground/70 font-semibold tabular-nums">
+                            #{rowNumber}
+                          </span>
+                          <Link
+                            href={`/applications/${app.id}`}
+                            className="font-semibold text-sm text-foreground hover:text-primary transition-colors truncate"
+                          >
+                            {companyName}
+                          </Link>
+                        </div>
                         <StatusBadge status={app.status} size="sm" className="shrink-0" />
                       </div>
                       <div className="text-xs text-muted-foreground truncate">{roleTitle}</div>
@@ -361,7 +383,8 @@ export function DashboardTabs({
                 <Table>
                   <TableHeader>
                     <TableRow className="hover:bg-transparent border-border/50 bg-muted/10">
-                      <TableHead className="text-xs font-semibold text-muted-foreground h-9 pl-5">Company</TableHead>
+                      <TableHead className="w-[44px] text-xs font-semibold text-muted-foreground h-9 pl-4 text-center">#</TableHead>
+                      <TableHead className="text-xs font-semibold text-muted-foreground h-9">Company</TableHead>
                       <TableHead className="text-xs font-semibold text-muted-foreground h-9">Location</TableHead>
                       <TableHead className="text-xs font-semibold text-muted-foreground h-9">Saved Roles</TableHead>
                       <TableHead className="text-xs font-semibold text-muted-foreground h-9">Recruiter</TableHead>
@@ -369,12 +392,16 @@ export function DashboardTabs({
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {companies.slice(0, 6).map((c) => {
+                    {companies.slice(0, 6).map((c, index) => {
                       const roleCount = getCompanyRoleCount(c.id);
+                      const rowNumber = index + 1;
 
                       return (
                         <TableRow key={c.id} className="hover:bg-muted/40 transition-colors border-border/50 group">
-                          <TableCell className="font-semibold text-sm text-foreground py-3.5 pl-5">
+                          <TableCell className="text-xs text-muted-foreground/70 pl-4 py-3.5 text-center font-mono tabular-nums">
+                            {rowNumber}
+                          </TableCell>
+                          <TableCell className="font-semibold text-sm text-foreground py-3.5">
                             <Link href={`/companies/${c.id}`} className="hover:text-primary transition-colors">
                               {c.name}
                             </Link>
@@ -409,18 +436,24 @@ export function DashboardTabs({
 
               {/* Mobile Cards */}
               <div className="sm:hidden divide-y divide-border/50">
-                {companies.slice(0, 6).map((c) => {
+                {companies.slice(0, 6).map((c, index) => {
                   const roleCount = getCompanyRoleCount(c.id);
+                  const rowNumber = index + 1;
 
                   return (
                     <div key={c.id} className="p-4 space-y-2 hover:bg-muted/20 transition-colors">
                       <div className="flex items-start justify-between gap-2">
-                        <Link
-                          href={`/companies/${c.id}`}
-                          className="font-semibold text-sm text-foreground hover:text-primary transition-colors truncate"
-                        >
-                          {c.name}
-                        </Link>
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span className="text-[11px] font-mono text-muted-foreground/70 font-semibold tabular-nums">
+                            #{rowNumber}
+                          </span>
+                          <Link
+                            href={`/companies/${c.id}`}
+                            className="font-semibold text-sm text-foreground hover:text-primary transition-colors truncate"
+                          >
+                            {c.name}
+                          </Link>
+                        </div>
                         <span className="text-[11px] text-muted-foreground font-medium">
                           {roleCount} role{roleCount !== 1 ? "s" : ""}
                         </span>
