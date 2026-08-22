@@ -4,7 +4,6 @@ import { Role, Company } from "@/types";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useDebounce } from "@/lib/use-debounce";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
   Table,
   TableBody,
@@ -18,19 +17,20 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { FilterCombobox } from "@/components/ui/filter-combobox";
 import { Pagination } from "@/components/ui/pagination";
+import Link from "next/link";
 import {
   ArrowRight,
   Briefcase,
   Building2,
-  Edit2,
+  Calendar,
   ExternalLink,
   Filter,
+  Globe,
   MapPin,
   Plus,
   Search,
   X,
 } from "lucide-react";
-import Link from "next/link";
 import { cn } from "@/lib/utils";
 
 interface RoleTableProps {
@@ -44,7 +44,6 @@ interface RoleTableProps {
 export function RoleTable({ roles, companies, total, offset, pageSize }: RoleTableProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [selectedRowIds, setSelectedRowIds] = useState<Set<string>>(new Set());
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
 
   const initialSearch = searchParams.get("search") || "";
@@ -75,6 +74,15 @@ export function RoleTable({ roles, companies, total, offset, pageSize }: RoleTab
     }
   }, [debouncedSearch, searchParams, updateParams]);
 
+  const clearFilters = () => {
+    updateParams({
+      company_id: "",
+      source: "",
+      created_from: "",
+      created_to: "",
+    });
+  };
+
   const clearAll = () => {
     setSearchQuery("");
     router.push("/roles");
@@ -83,7 +91,9 @@ export function RoleTable({ roles, companies, total, offset, pageSize }: RoleTab
   const getCompany = (companyId: string) =>
     companies.find((c) => c.id === companyId);
 
-  const companyOptions = companies.map((c) => ({ value: c.id, label: c.name }));
+  const companyOptions = useMemo(() => {
+    return companies.map((c) => ({ value: c.id, label: c.name }));
+  }, [companies]);
 
   const sourceOptions = useMemo(() => {
     const sources = new Set<string>();
@@ -101,53 +111,42 @@ export function RoleTable({ roles, companies, total, offset, pageSize }: RoleTab
   const currentCreatedFrom = searchParams.get("created_from") || "";
   const currentCreatedTo = searchParams.get("created_to") || "";
 
+  // Badge only counts drawer filters
   const activeFiltersCount = [
-    currentSearch,
     currentCompanyId,
     currentSource,
     currentCreatedFrom,
     currentCreatedTo,
   ].filter(Boolean).length;
 
-  const isAllSelected = roles.length > 0 && selectedRowIds.size === roles.length;
-
-  const toggleSelectAll = (checked: boolean) => {
-    if (checked) {
-      setSelectedRowIds(new Set(roles.map((r) => r.id)));
-    } else {
-      setSelectedRowIds(new Set());
-    }
-  };
-
-  const toggleRow = (id: string) => {
-    const next = new Set(selectedRowIds);
-    if (next.has(id)) next.delete(id);
-    else next.add(id);
-    setSelectedRowIds(next);
-  };
-
   return (
     <div className="space-y-4">
       {/* ── Toolbar & Filter Bar ── */}
       <div className="rounded-xl border border-border/70 bg-card p-4 space-y-3.5 shadow-2xs">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              updateParams({ search: searchQuery });
-            }}
-            className="relative flex-1"
-          >
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          {/* Search Bar with Inline Clear Button */}
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
             <Input
               name="search"
               placeholder="Search title, company name, location, source…"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-9 h-9 text-sm bg-background border-border/60"
+              className="pl-9 pr-8 h-9 text-sm bg-background border-border/60"
             />
-          </form>
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 rounded-full text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                aria-label="Clear search"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </div>
 
+          {/* Filter toggle button */}
           <Button
             type="button"
             variant={showAdvancedFilters || activeFiltersCount > 0 ? "secondary" : "outline"}
@@ -164,18 +163,21 @@ export function RoleTable({ roles, companies, total, offset, pageSize }: RoleTab
             )}
           </Button>
 
+          {/* Clear Filters button (only when drawer filters are active) */}
           {activeFiltersCount > 0 && (
             <Button
+              type="button"
               variant="ghost"
               size="sm"
-              onClick={clearAll}
+              onClick={clearFilters}
               className="h-9 text-xs text-muted-foreground hover:text-foreground shrink-0"
             >
-              <X className="h-3.5 w-3.5 mr-1" /> Clear
+              <X className="h-3.5 w-3.5 mr-1" /> Clear Filters
             </Button>
           )}
         </div>
 
+        {/* Consolidated Filters Drawer */}
         {showAdvancedFilters && (
           <div className="pt-3.5 border-t border-border/50 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 animate-in fade-in duration-150">
             <div className="space-y-1.5 sm:col-span-2">
@@ -223,48 +225,32 @@ export function RoleTable({ roles, companies, total, offset, pageSize }: RoleTab
         )}
       </div>
 
-      {/* Selected feedback */}
-      {selectedRowIds.size > 0 && (
-        <div className="flex items-center justify-between px-3 py-2 rounded-lg bg-primary/5 border border-primary/20 text-xs text-foreground">
-          <span>
-            <strong className="font-semibold">{selectedRowIds.size}</strong> role
-            {selectedRowIds.size > 1 ? "s" : ""} selected
-          </span>
-          <Button
-            variant="ghost"
-            size="xs"
-            onClick={() => setSelectedRowIds(new Set())}
-            className="text-xs h-6 px-2"
-          >
-            Deselect all
-          </Button>
-        </div>
-      )}
-
-      {/* Container (Desktop Table + Mobile Cards) */}
+      {/* ── Table Container ── */}
       <div className="rounded-xl border border-border/70 bg-card overflow-hidden shadow-2xs">
         {roles.length === 0 ? (
           <div className="py-16 text-center">
             <div className="flex flex-col items-center justify-center gap-2 max-w-sm mx-auto">
               <Briefcase className="h-8 w-8 text-muted-foreground/40" />
               <p className="text-sm font-semibold text-foreground">
-                {activeFiltersCount > 0 ? "No matching roles found" : "No saved roles yet"}
+                {activeFiltersCount > 0 || currentSearch
+                  ? "No matching job roles"
+                  : "No job roles saved yet"}
               </p>
               <p className="text-xs text-muted-foreground text-center">
-                {activeFiltersCount > 0
-                  ? "Try clearing your filters to see all available roles."
-                  : "Save job roles you intend to apply to or are tracking."}
+                {activeFiltersCount > 0 || currentSearch
+                  ? "Try clearing your filters or search keywords to find saved roles."
+                  : "Save target job postings from LinkedIn, job boards, or company careers pages."}
               </p>
-              {activeFiltersCount > 0 ? (
+              {activeFiltersCount > 0 || currentSearch ? (
                 <Button variant="outline" size="sm" onClick={clearAll} className="mt-2 text-xs">
-                  Clear All Filters
+                  Clear All Filters & Search
                 </Button>
               ) : (
                 <Link
                   href="/roles/new"
                   className={cn(buttonVariants({ variant: "default", size: "sm" }), "mt-2 text-xs")}
                 >
-                  Add Job Role
+                  Save New Role
                 </Link>
               )}
             </div>
@@ -276,67 +262,42 @@ export function RoleTable({ roles, companies, total, offset, pageSize }: RoleTab
               <Table>
                 <TableHeader>
                   <TableRow className="hover:bg-transparent border-border/60 bg-muted/20">
-                    <TableHead className="w-[40px] pl-4">
-                      <Checkbox
-                        checked={isAllSelected}
-                        onCheckedChange={toggleSelectAll}
-                        aria-label="Select all roles"
-                      />
-                    </TableHead>
-                    <TableHead className="text-xs font-semibold text-muted-foreground">Role Title</TableHead>
+                    <TableHead className="text-xs font-semibold text-muted-foreground pl-5">Role Title</TableHead>
                     <TableHead className="text-xs font-semibold text-muted-foreground">Company</TableHead>
                     <TableHead className="text-xs font-semibold text-muted-foreground">Location</TableHead>
-                    <TableHead className="text-xs font-semibold text-muted-foreground">Source</TableHead>
-                    <TableHead className="text-xs font-semibold text-muted-foreground text-right pr-4">Added Date</TableHead>
-                    <TableHead className="w-[80px]"></TableHead>
+                    <TableHead className="text-xs font-semibold text-muted-foreground hidden sm:table-cell">Source</TableHead>
+                    <TableHead className="text-xs font-semibold text-muted-foreground hidden md:table-cell">Posting Link</TableHead>
+                    <TableHead className="text-xs font-semibold text-muted-foreground text-right pr-4">Saved Date</TableHead>
+                    <TableHead className="w-[120px] text-right pr-4">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {roles.map((role) => {
                     const company = getCompany(role.company_id);
-                    const isSelected = selectedRowIds.has(role.id);
 
                     return (
                       <TableRow
                         key={role.id}
-                        className={cn(
-                          "hover:bg-muted/40 transition-colors border-border/50 group",
-                          isSelected && "bg-primary/5"
-                        )}
+                        className="hover:bg-muted/40 transition-colors border-border/50 group"
                       >
-                        <TableCell className="pl-4 py-3.5">
-                          <Checkbox
-                            checked={isSelected}
-                            onCheckedChange={() => toggleRow(role.id)}
-                            aria-label={`Select ${role.title}`}
-                          />
-                        </TableCell>
-                        <TableCell className="font-semibold text-sm text-foreground py-3.5">
-                          <div className="flex items-center gap-1.5 max-w-[200px] truncate">
+                        <TableCell className="font-semibold text-sm text-foreground py-3.5 pl-5">
+                          <Link
+                            href={`/roles/${role.id}/edit`}
+                            className="hover:text-primary transition-colors inline-block max-w-[200px] truncate"
+                          >
                             {role.title}
-                            {role.job_url && (
-                              <a
-                                href={role.job_url}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="text-muted-foreground hover:text-primary transition-colors"
-                                title="Open job listing"
-                              >
-                                <ExternalLink className="h-3 w-3" />
-                              </a>
-                            )}
-                          </div>
+                          </Link>
                         </TableCell>
                         <TableCell className="text-sm text-muted-foreground py-3.5">
                           {company ? (
                             <Link
                               href={`/companies/${company.id}`}
-                              className="hover:text-foreground transition-colors max-w-[160px] truncate inline-block"
+                              className="font-medium text-foreground hover:text-primary transition-colors inline-block max-w-[160px] truncate"
                             >
                               {company.name}
                             </Link>
                           ) : (
-                            "Unknown"
+                            <span className="text-muted-foreground">—</span>
                           )}
                         </TableCell>
                         <TableCell className="text-xs text-muted-foreground py-3.5">
@@ -349,33 +310,46 @@ export function RoleTable({ roles, companies, total, offset, pageSize }: RoleTab
                             "—"
                           )}
                         </TableCell>
-                        <TableCell className="text-xs text-muted-foreground py-3.5">
+                        <TableCell className="text-xs text-muted-foreground hidden sm:table-cell py-3.5">
                           {role.source || "—"}
+                        </TableCell>
+                        <TableCell className="text-xs hidden md:table-cell py-3.5">
+                          {role.job_url ? (
+                            <a
+                              href={role.job_url}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="text-primary hover:underline inline-flex items-center gap-1 font-medium"
+                            >
+                              <Globe className="h-3 w-3" />
+                              Listing <ExternalLink className="h-2.5 w-2.5" />
+                            </a>
+                          ) : (
+                            <span className="text-muted-foreground">—</span>
+                          )}
                         </TableCell>
                         <TableCell className="text-xs text-muted-foreground text-right pr-4 py-3.5 tabular-nums">
                           {new Date(role.created_at).toLocaleDateString()}
                         </TableCell>
-                        <TableCell className="py-3.5 pr-3 text-right">
-                          <div className="flex items-center justify-end gap-1">
+                        <TableCell className="py-3.5 pr-4 text-right">
+                          <div className="flex items-center justify-end gap-1.5">
                             <Link
                               href={`/roles/${role.id}/edit`}
                               className={cn(
-                                buttonVariants({ variant: "ghost", size: "icon-xs" }),
-                                "text-muted-foreground hover:text-foreground opacity-60 group-hover:opacity-100 transition-opacity"
+                                buttonVariants({ variant: "ghost", size: "xs" }),
+                                "text-xs h-7 px-2"
                               )}
-                              title="Edit role"
                             >
-                              <Edit2 className="h-3.5 w-3.5" />
+                              Edit
                             </Link>
                             <Link
                               href={`/applications/new?role_id=${role.id}`}
                               className={cn(
-                                buttonVariants({ variant: "ghost", size: "icon-xs" }),
-                                "text-primary hover:bg-primary/10 opacity-70 group-hover:opacity-100 transition-opacity"
+                                buttonVariants({ variant: "outline", size: "xs" }),
+                                "text-xs h-7 px-2 font-medium"
                               )}
-                              title="Track application for this role"
                             >
-                              <Plus className="h-3.5 w-3.5" />
+                              Track
                             </Link>
                           </div>
                         </TableCell>
@@ -388,44 +362,22 @@ export function RoleTable({ roles, companies, total, offset, pageSize }: RoleTab
 
             {/* ── MOBILE RESPONSIVE CARD VIEW (Visible on <md screens) ── */}
             <div className="md:hidden divide-y divide-border/50">
-              <div className="flex items-center justify-between px-4 py-2.5 bg-muted/20 text-xs text-muted-foreground border-b border-border/50">
-                <div className="flex items-center gap-2">
-                  <Checkbox
-                    checked={isAllSelected}
-                    onCheckedChange={toggleSelectAll}
-                    id="mobile-select-all-roles"
-                  />
-                  <Label htmlFor="mobile-select-all-roles" className="text-xs text-muted-foreground cursor-pointer">
-                    Select all ({roles.length})
-                  </Label>
-                </div>
-                <span>Total: {total}</span>
-              </div>
-
               {roles.map((role) => {
                 const company = getCompany(role.company_id);
-                const isSelected = selectedRowIds.has(role.id);
 
                 return (
                   <div
                     key={role.id}
-                    className={cn(
-                      "p-4 space-y-3 transition-colors",
-                      isSelected ? "bg-primary/5" : "hover:bg-muted/20"
-                    )}
+                    className="p-4 space-y-3 transition-colors hover:bg-muted/20"
                   >
-                    {/* Header Row: Checkbox + Title + External Link */}
+                    {/* Top Row: Title + External Link */}
                     <div className="flex items-start justify-between gap-3">
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <Checkbox
-                          checked={isSelected}
-                          onCheckedChange={() => toggleRow(role.id)}
-                          aria-label={`Select ${role.title}`}
-                        />
-                        <span className="font-semibold text-sm text-foreground truncate">
-                          {role.title}
-                        </span>
-                      </div>
+                      <Link
+                        href={`/roles/${role.id}/edit`}
+                        className="font-semibold text-sm text-foreground hover:text-primary transition-colors truncate"
+                      >
+                        {role.title}
+                      </Link>
 
                       {role.job_url && (
                         <a
@@ -434,26 +386,24 @@ export function RoleTable({ roles, companies, total, offset, pageSize }: RoleTab
                           rel="noreferrer"
                           className="text-xs text-primary hover:underline inline-flex items-center gap-1 shrink-0 font-medium"
                         >
+                          <Globe className="h-3 w-3" />
                           Listing <ExternalLink className="h-2.5 w-2.5" />
                         </a>
                       )}
                     </div>
 
-                    {/* Company Name */}
-                    {company && (
-                      <div className="text-xs">
+                    {/* Company and Location */}
+                    <div className="flex flex-wrap items-center gap-y-1 gap-x-3 text-xs text-muted-foreground">
+                      {company && (
                         <Link
                           href={`/companies/${company.id}`}
-                          className="text-muted-foreground hover:text-foreground font-medium transition-colors inline-flex items-center gap-1"
+                          className="font-medium text-foreground hover:text-primary transition-colors flex items-center gap-1"
                         >
-                          <Building2 className="h-3 w-3 text-muted-foreground/70" />
+                          <Building2 className="h-3.5 w-3.5 text-muted-foreground/70" />
                           {company.name}
                         </Link>
-                      </div>
-                    )}
+                      )}
 
-                    {/* Metadata Strip */}
-                    <div className="flex flex-wrap items-center gap-y-1 gap-x-3 text-[11px] text-muted-foreground pt-0.5">
                       {role.location && (
                         <span className="inline-flex items-center gap-1">
                           <MapPin className="h-3 w-3 text-muted-foreground/70 shrink-0" />
@@ -462,26 +412,25 @@ export function RoleTable({ roles, companies, total, offset, pageSize }: RoleTab
                       )}
 
                       {role.source && (
-                        <span>via {role.source}</span>
+                        <span className="text-[11px] text-muted-foreground/80">via {role.source}</span>
                       )}
                     </div>
 
-                    {/* Footer: Added Date + Actions */}
+                    {/* Footer Row: Saved Date + Actions */}
                     <div className="flex items-center justify-between pt-2 border-t border-border/40 text-[11px] text-muted-foreground">
-                      <span>Added {new Date(role.created_at).toLocaleDateString()}</span>
+                      <span>Saved {new Date(role.created_at).toLocaleDateString()}</span>
                       <div className="flex items-center gap-2">
                         <Link
                           href={`/roles/${role.id}/edit`}
-                          className="text-muted-foreground hover:text-foreground font-medium inline-flex items-center gap-1 text-xs"
+                          className="text-xs font-medium text-muted-foreground hover:text-foreground"
                         >
-                          <Edit2 className="h-3 w-3" /> Edit
+                          Edit
                         </Link>
-                        <span className="text-border">|</span>
                         <Link
                           href={`/applications/new?role_id=${role.id}`}
-                          className="text-primary hover:underline font-medium inline-flex items-center gap-1 text-xs"
+                          className="text-xs font-semibold text-primary hover:underline"
                         >
-                          <Plus className="h-3 w-3" /> Track
+                          Track Application →
                         </Link>
                       </div>
                     </div>

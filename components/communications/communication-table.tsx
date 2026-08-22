@@ -4,7 +4,6 @@ import { Communication, Application, Role, Company } from "@/types";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useMemo, useState } from "react";
 import { useDebounce } from "@/lib/use-debounce";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
   Table,
   TableBody,
@@ -68,7 +67,6 @@ export function CommunicationTable({
 }: CommunicationTableProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [selectedRowIds, setSelectedRowIds] = useState<Set<string>>(new Set());
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const debouncedSearch = useDebounce(searchQuery, 200);
@@ -87,6 +85,11 @@ export function CommunicationTable({
     },
     [router, searchParams]
   );
+
+  const clearFilters = () => {
+    setTypeFilter("all");
+    setDirectionFilter("all");
+  };
 
   const clearAll = () => {
     setSearchQuery("");
@@ -130,43 +133,36 @@ export function CommunicationTable({
     });
   }, [communications, typeFilter, directionFilter, debouncedSearch, getAppDetails]);
 
+  // Badge only counts drawer filters
   const activeFiltersCount = [
-    searchQuery,
     typeFilter !== "all" ? typeFilter : "",
     directionFilter !== "all" ? directionFilter : "",
   ].filter(Boolean).length;
-
-  const isAllSelected = filteredComms.length > 0 && selectedRowIds.size === filteredComms.length;
-
-  const toggleSelectAll = (checked: boolean) => {
-    if (checked) {
-      setSelectedRowIds(new Set(filteredComms.map((c) => c.id)));
-    } else {
-      setSelectedRowIds(new Set());
-    }
-  };
-
-  const toggleRow = (id: string) => {
-    const next = new Set(selectedRowIds);
-    if (next.has(id)) next.delete(id);
-    else next.add(id);
-    setSelectedRowIds(next);
-  };
 
   return (
     <div className="space-y-4">
       {/* ── Standardized Toolbar ── */}
       <div className="rounded-xl border border-border/70 bg-card p-4 space-y-3.5 shadow-2xs">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-          {/* Search Input */}
+          {/* Search Input with Inline Clear Button */}
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
             <Input
               placeholder="Search subject, recruiter messages, company, role…"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-9 h-9 text-sm bg-background border-border/60"
+              className="pl-9 pr-8 h-9 text-sm bg-background border-border/60"
             />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 rounded-full text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                aria-label="Clear search"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
           </div>
 
           {/* Filter toggle button */}
@@ -186,33 +182,33 @@ export function CommunicationTable({
             )}
           </Button>
 
-          {/* Clear button */}
+          {/* Clear Filters button (only when drawer filters are active) */}
           {activeFiltersCount > 0 && (
             <Button
               type="button"
               variant="ghost"
               size="sm"
-              onClick={clearAll}
+              onClick={clearFilters}
               className="h-9 text-xs text-muted-foreground hover:text-foreground shrink-0"
             >
-              <X className="h-3.5 w-3.5 mr-1" /> Clear
+              <X className="h-3.5 w-3.5 mr-1" /> Clear Filters
             </Button>
           )}
         </div>
 
         {/* Consolidated Filters Drawer */}
         {showAdvancedFilters && (
-          <div className="pt-3 border-t border-border/50 grid grid-cols-1 sm:grid-cols-2 gap-3 animate-in fade-in slide-in-from-top-1 duration-150">
-            <div className="space-y-1">
-              <Label className="text-xs text-muted-foreground">Interaction Type</Label>
+          <div className="pt-3.5 border-t border-border/50 grid grid-cols-1 sm:grid-cols-2 gap-3.5 animate-in fade-in slide-in-from-top-1 duration-150">
+            <div className="space-y-1.5">
+              <Label className="text-xs font-medium text-muted-foreground">Interaction Type</Label>
               <Select value={typeFilter} onValueChange={(val) => { if (val) setTypeFilter(val); }}>
-                <SelectTrigger className="h-9 text-xs bg-background">
+                <SelectTrigger className="h-9 text-xs sm:text-sm bg-background border-input">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Types</SelectItem>
                   {COMM_TYPES.map((t) => (
-                    <SelectItem key={t} value={t} className="text-xs">
+                    <SelectItem key={t} value={t} className="text-xs sm:text-sm">
                       {t}
                     </SelectItem>
                   ))}
@@ -220,10 +216,10 @@ export function CommunicationTable({
               </Select>
             </div>
 
-            <div className="space-y-1">
-              <Label className="text-xs text-muted-foreground">Direction</Label>
+            <div className="space-y-1.5">
+              <Label className="text-xs font-medium text-muted-foreground">Direction</Label>
               <Select value={directionFilter} onValueChange={(val) => { if (val) setDirectionFilter(val); }}>
-                <SelectTrigger className="h-9 text-xs bg-background">
+                <SelectTrigger className="h-9 text-xs sm:text-sm bg-background border-input">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -237,24 +233,6 @@ export function CommunicationTable({
         )}
       </div>
 
-      {/* Selected feedback */}
-      {selectedRowIds.size > 0 && (
-        <div className="flex items-center justify-between px-3 py-2 rounded-lg bg-primary/5 border border-primary/20 text-xs text-foreground">
-          <span>
-            <strong className="font-semibold">{selectedRowIds.size}</strong> item
-            {selectedRowIds.size > 1 ? "s" : ""} selected
-          </span>
-          <Button
-            variant="ghost"
-            size="xs"
-            onClick={() => setSelectedRowIds(new Set())}
-            className="text-xs h-6 px-2"
-          >
-            Deselect all
-          </Button>
-        </div>
-      )}
-
       {/* Container (Desktop Table + Mobile Cards) */}
       <div className="rounded-xl border border-border/70 bg-card overflow-hidden shadow-2xs">
         {filteredComms.length === 0 ? (
@@ -262,18 +240,20 @@ export function CommunicationTable({
             <div className="flex flex-col items-center justify-center gap-2 max-w-sm mx-auto">
               <MessageSquare className="h-8 w-8 text-muted-foreground/40" />
               <p className="text-sm font-semibold text-foreground">
-                {activeFiltersCount > 0 ? "No matching communications" : "No communications logged yet"}
+                {activeFiltersCount > 0 || searchQuery
+                  ? "No matching communications"
+                  : "No communications logged yet"}
               </p>
               <p className="text-xs text-muted-foreground text-center">
-                {activeFiltersCount > 0
-                  ? "Try clearing or adjusting your search keyword."
+                {activeFiltersCount > 0 || searchQuery
+                  ? "Try clearing or adjusting your search keyword or filters."
                   : "Communications logged from your application details pages will appear in this centralized view."}
               </p>
-              {activeFiltersCount > 0 && (
+              {activeFiltersCount > 0 || searchQuery ? (
                 <Button variant="outline" size="sm" onClick={clearAll} className="mt-2 text-xs">
-                  Clear All Filters
+                  Clear All Filters & Search
                 </Button>
-              )}
+              ) : null}
             </div>
           </div>
         ) : (
@@ -283,14 +263,7 @@ export function CommunicationTable({
               <Table>
                 <TableHeader>
                   <TableRow className="hover:bg-transparent border-border/60 bg-muted/20">
-                    <TableHead className="w-[40px] pl-4">
-                      <Checkbox
-                        checked={isAllSelected}
-                        onCheckedChange={toggleSelectAll}
-                        aria-label="Select all communications"
-                      />
-                    </TableHead>
-                    <TableHead className="text-xs font-semibold text-muted-foreground">Date</TableHead>
+                    <TableHead className="text-xs font-semibold text-muted-foreground pl-5">Date</TableHead>
                     <TableHead className="text-xs font-semibold text-muted-foreground">Type</TableHead>
                     <TableHead className="text-xs font-semibold text-muted-foreground">Direction</TableHead>
                     <TableHead className="text-xs font-semibold text-muted-foreground">Subject / Summary</TableHead>
@@ -302,24 +275,13 @@ export function CommunicationTable({
                 <TableBody>
                   {filteredComms.map((comm) => {
                     const { roleTitle, companyName, appId } = getAppDetails(comm.application_id);
-                    const isSelected = selectedRowIds.has(comm.id);
 
                     return (
                       <TableRow
                         key={comm.id}
-                        className={cn(
-                          "hover:bg-muted/40 transition-colors border-border/50 group",
-                          isSelected && "bg-primary/5"
-                        )}
+                        className="hover:bg-muted/40 transition-colors border-border/50 group"
                       >
-                        <TableCell className="pl-4 py-3.5">
-                          <Checkbox
-                            checked={isSelected}
-                            onCheckedChange={() => toggleRow(comm.id)}
-                            aria-label="Select communication"
-                          />
-                        </TableCell>
-                        <TableCell className="text-xs text-muted-foreground py-3.5 tabular-nums">
+                        <TableCell className="text-xs text-muted-foreground py-3.5 pl-5 tabular-nums">
                           {new Date(comm.communication_date).toLocaleDateString()}
                         </TableCell>
                         <TableCell className="py-3.5">
@@ -376,45 +338,20 @@ export function CommunicationTable({
 
             {/* ── MOBILE RESPONSIVE CARD VIEW (Visible on <md screens) ── */}
             <div className="md:hidden divide-y divide-border/50">
-              <div className="flex items-center justify-between px-4 py-2.5 bg-muted/20 text-xs text-muted-foreground border-b border-border/50">
-                <div className="flex items-center gap-2">
-                  <Checkbox
-                    checked={isAllSelected}
-                    onCheckedChange={toggleSelectAll}
-                    id="mobile-select-all-comms"
-                  />
-                  <Label htmlFor="mobile-select-all-comms" className="text-xs text-muted-foreground cursor-pointer">
-                    Select all ({filteredComms.length})
-                  </Label>
-                </div>
-                <span>Total: {total}</span>
-              </div>
-
               {filteredComms.map((comm) => {
                 const { roleTitle, companyName, appId } = getAppDetails(comm.application_id);
-                const isSelected = selectedRowIds.has(comm.id);
 
                 return (
                   <div
                     key={comm.id}
-                    className={cn(
-                      "p-4 space-y-3 transition-colors",
-                      isSelected ? "bg-primary/5" : "hover:bg-muted/20"
-                    )}
+                    className="p-4 space-y-3 transition-colors hover:bg-muted/20"
                   >
-                    {/* Header Row: Checkbox + Badges */}
+                    {/* Header Row: Date + Badges */}
                     <div className="flex items-start justify-between gap-2">
-                      <div className="flex items-center gap-2 min-w-0">
-                        <Checkbox
-                          checked={isSelected}
-                          onCheckedChange={() => toggleRow(comm.id)}
-                          aria-label={`Select ${comm.subject || comm.type}`}
-                        />
-                        <span className="text-xs text-muted-foreground flex items-center gap-1">
-                          <Calendar className="h-3 w-3" />
-                          {new Date(comm.communication_date).toLocaleDateString()}
-                        </span>
-                      </div>
+                      <span className="text-xs text-muted-foreground flex items-center gap-1">
+                        <Calendar className="h-3 w-3" />
+                        {new Date(comm.communication_date).toLocaleDateString()}
+                      </span>
 
                       <div className="flex items-center gap-1.5 shrink-0">
                         <Badge
@@ -457,7 +394,7 @@ export function CommunicationTable({
                     </div>
 
                     {/* Footer: Details Button */}
-                    <div className="pt-2 border-t border-border/40 text-right">
+                    <div className="flex items-center justify-end pt-2 border-t border-border/40 text-[11px] text-muted-foreground">
                       <Link
                         href={`/communications/${comm.id}`}
                         className="text-xs font-medium text-primary hover:underline inline-flex items-center gap-1"
