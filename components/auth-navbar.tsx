@@ -1,11 +1,26 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
-import { Briefcase, Building2, LayoutDashboard, LogOut, Menu, MessageSquare, User, X } from "lucide-react";
+import {
+  Briefcase,
+  Building2,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  MessageSquare,
+  X,
+} from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/lib/auth-context";
 
@@ -17,8 +32,18 @@ const navItems = [
   { name: "Communications", href: "/communications", icon: MessageSquare },
 ];
 
+function getInitials(name?: string) {
+  if (!name) return "U";
+  const parts = name.trim().split(/\s+/);
+  if (parts.length === 1) {
+    return parts[0].substring(0, 2).toUpperCase();
+  }
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
+
 export function AuthNavbar() {
   const pathname = usePathname();
+  const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const { user, isLoading, logout } = useAuth();
 
@@ -43,6 +68,8 @@ export function AuthNavbar() {
       </header>
     );
   }
+
+  const userInitials = getInitials(user?.name);
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/60 bg-background/85 backdrop-blur-md supports-[backdrop-filter]:bg-background/70">
@@ -85,29 +112,58 @@ export function AuthNavbar() {
           </nav>
         </div>
 
-        {/* Right Side */}
+        {/* Right Side Controls */}
         <div className="flex items-center gap-2 sm:gap-3">
+          <ThemeToggle />
+
+          {/* User Account Dropdown Menu (Desktop) */}
           {user && (
-            <div className="hidden sm:flex items-center gap-2.5 pl-2">
-              <div className="flex h-7 w-7 items-center justify-center rounded-full bg-primary/10 text-primary font-semibold text-xs border border-primary/20">
-                {user.name ? user.name.charAt(0).toUpperCase() : <User className="h-3.5 w-3.5" />}
-              </div>
-              <span className="text-xs font-medium text-foreground max-w-[120px] truncate">{user.name}</span>
-              <div className="h-4 w-px bg-border/60 ml-1" />
+            <div className="hidden sm:block">
+              <DropdownMenu>
+                <DropdownMenuTrigger
+                  className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-primary font-bold text-xs border border-primary/20 hover:bg-primary/20 transition-colors shadow-2xs focus:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
+                  aria-label="User account menu"
+                >
+                  {userInitials}
+                </DropdownMenuTrigger>
+
+                <DropdownMenuContent align="end" sideOffset={6} className="w-56 p-1.5 shadow-md">
+                  <div className="px-2.5 py-2">
+                    <p className="text-xs font-semibold text-foreground truncate">{user.name}</p>
+                    {user.email && (
+                      <p className="text-[11px] text-muted-foreground truncate">{user.email}</p>
+                    )}
+                  </div>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    onClick={() => router.push("/")}
+                    className="cursor-pointer text-xs flex items-center gap-2"
+                  >
+                    <LayoutDashboard className="h-3.5 w-3.5 text-muted-foreground" />
+                    Dashboard
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => router.push("/applications")}
+                    className="cursor-pointer text-xs flex items-center gap-2"
+                  >
+                    <Briefcase className="h-3.5 w-3.5 text-muted-foreground" />
+                    Tracked Applications
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    onClick={logout}
+                    variant="destructive"
+                    className="cursor-pointer text-xs flex items-center gap-2 text-destructive focus:bg-destructive/10"
+                  >
+                    <LogOut className="h-3.5 w-3.5" />
+                    Sign out
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
           )}
-          <ThemeToggle />
-          {user && (
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              onClick={logout}
-              className="text-muted-foreground hover:text-destructive shrink-0"
-              title="Sign out"
-            >
-              <LogOut className="w-4 h-4" />
-            </Button>
-          )}
+
+          {/* Mobile Menu Toggle Button */}
           <Button
             variant="ghost"
             size="icon-sm"
@@ -121,9 +177,9 @@ export function AuthNavbar() {
         </div>
       </div>
 
-      {/* Mobile Menu */}
+      {/* Mobile Menu Drawer */}
       {isOpen && (
-        <div className="md:hidden border-t border-border/60 bg-background/95 backdrop-blur px-4 sm:px-6 py-3 space-y-1">
+        <div className="md:hidden border-t border-border/60 bg-background/95 backdrop-blur px-4 sm:px-6 py-3 space-y-1 animate-in fade-in duration-150">
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = item.href === "/" 
@@ -149,11 +205,14 @@ export function AuthNavbar() {
           {user && (
             <>
               <div className="border-t border-border/60 my-2" />
-              <div className="flex items-center gap-3 px-3 py-2 text-sm text-muted-foreground">
-                <div className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/10 text-primary font-semibold text-xs">
-                  {user.name ? user.name.charAt(0).toUpperCase() : <User className="h-3 w-3" />}
+              <div className="flex items-center gap-3 px-3 py-2 text-sm">
+                <div className="flex h-7 w-7 items-center justify-center rounded-full bg-primary/10 text-primary font-bold text-xs border border-primary/20 shrink-0">
+                  {userInitials}
                 </div>
-                <span className="font-medium text-foreground">{user.name}</span>
+                <div className="min-w-0 flex-1">
+                  <p className="font-medium text-xs text-foreground truncate">{user.name}</p>
+                  {user.email && <p className="text-[11px] text-muted-foreground truncate">{user.email}</p>}
+                </div>
               </div>
               <button
                 onClick={() => { setIsOpen(false); logout(); }}
