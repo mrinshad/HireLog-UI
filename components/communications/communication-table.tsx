@@ -3,6 +3,7 @@
 import { Communication, Application, Role, Company } from "@/types";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useMemo, useState } from "react";
+import { useDebounce } from "@/lib/use-debounce";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Table,
@@ -70,6 +71,7 @@ export function CommunicationTable({
   const [selectedRowIds, setSelectedRowIds] = useState<Set<string>>(new Set());
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const debouncedSearch = useDebounce(searchQuery, 200);
   const [typeFilter, setTypeFilter] = useState("all");
   const [directionFilter, setDirectionFilter] = useState("all");
 
@@ -105,7 +107,7 @@ export function CommunicationTable({
     };
   }, [applications, roles, companies]);
 
-  // Client-side filtering for immediate snappy responsiveness
+  // Client-side filtering with debounced search
   const filteredComms = useMemo(() => {
     return communications.filter((comm) => {
       if (typeFilter !== "all" && comm.type.toLowerCase() !== typeFilter.toLowerCase()) {
@@ -114,8 +116,8 @@ export function CommunicationTable({
       if (directionFilter !== "all" && comm.direction.toLowerCase() !== directionFilter.toLowerCase()) {
         return false;
       }
-      if (searchQuery.trim()) {
-        const query = searchQuery.toLowerCase();
+      if (debouncedSearch.trim()) {
+        const query = debouncedSearch.toLowerCase();
         const { roleTitle, companyName } = getAppDetails(comm.application_id);
         const matchSubject = comm.subject?.toLowerCase().includes(query);
         const matchContent = comm.content?.toLowerCase().includes(query);
@@ -126,7 +128,7 @@ export function CommunicationTable({
       }
       return true;
     });
-  }, [communications, typeFilter, directionFilter, searchQuery, getAppDetails]);
+  }, [communications, typeFilter, directionFilter, debouncedSearch, getAppDetails]);
 
   const activeFiltersCount = [
     searchQuery,

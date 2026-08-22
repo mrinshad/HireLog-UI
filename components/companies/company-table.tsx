@@ -2,7 +2,8 @@
 
 import { Company } from "@/types";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { useDebounce } from "@/lib/use-debounce";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Table,
@@ -44,6 +45,10 @@ export function CompanyTable({ companies, total, offset, pageSize }: CompanyTabl
   const [selectedRowIds, setSelectedRowIds] = useState<Set<string>>(new Set());
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
 
+  const initialSearch = searchParams.get("search") || "";
+  const [searchQuery, setSearchQuery] = useState(initialSearch);
+  const debouncedSearch = useDebounce(searchQuery, 300);
+
   const updateParams = useCallback(
     (updates: Record<string, string>, resetOffset = true) => {
       const params = new URLSearchParams(searchParams.toString());
@@ -57,7 +62,22 @@ export function CompanyTable({ companies, total, offset, pageSize }: CompanyTabl
     [router, searchParams]
   );
 
-  const clearAll = () => router.push("/companies");
+  useEffect(() => {
+    setSearchQuery(searchParams.get("search") || "");
+  }, [searchParams]);
+
+  useEffect(() => {
+    const currentSearchInUrl = searchParams.get("search") || "";
+    if (debouncedSearch !== currentSearchInUrl) {
+      updateParams({ search: debouncedSearch });
+    }
+  }, [debouncedSearch, searchParams, updateParams]);
+
+  const clearAll = () => {
+    setSearchQuery("");
+    router.push("/companies");
+  };
+
   const currentSearch = searchParams.get("search") || "";
   const currentCreatedFrom = searchParams.get("created_from") || "";
   const currentCreatedTo = searchParams.get("created_to") || "";
@@ -94,8 +114,7 @@ export function CompanyTable({ companies, total, offset, pageSize }: CompanyTabl
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              const fd = new FormData(e.currentTarget);
-              updateParams({ search: fd.get("search") as string });
+              updateParams({ search: searchQuery });
             }}
             className="relative flex-1"
           >
@@ -103,7 +122,8 @@ export function CompanyTable({ companies, total, offset, pageSize }: CompanyTabl
             <Input
               name="search"
               placeholder="Search company name, location, recruiter, or notes…"
-              defaultValue={currentSearch}
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
               className="pl-9 h-9 text-sm bg-background border-border/60"
             />
           </form>

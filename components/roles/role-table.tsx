@@ -2,7 +2,8 @@
 
 import { Role, Company } from "@/types";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useDebounce } from "@/lib/use-debounce";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Table,
@@ -46,6 +47,10 @@ export function RoleTable({ roles, companies, total, offset, pageSize }: RoleTab
   const [selectedRowIds, setSelectedRowIds] = useState<Set<string>>(new Set());
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
 
+  const initialSearch = searchParams.get("search") || "";
+  const [searchQuery, setSearchQuery] = useState(initialSearch);
+  const debouncedSearch = useDebounce(searchQuery, 300);
+
   const updateParams = useCallback(
     (updates: Record<string, string>, resetOffset = true) => {
       const params = new URLSearchParams(searchParams.toString());
@@ -59,7 +64,21 @@ export function RoleTable({ roles, companies, total, offset, pageSize }: RoleTab
     [router, searchParams]
   );
 
-  const clearAll = () => router.push("/roles");
+  useEffect(() => {
+    setSearchQuery(searchParams.get("search") || "");
+  }, [searchParams]);
+
+  useEffect(() => {
+    const currentSearchInUrl = searchParams.get("search") || "";
+    if (debouncedSearch !== currentSearchInUrl) {
+      updateParams({ search: debouncedSearch });
+    }
+  }, [debouncedSearch, searchParams, updateParams]);
+
+  const clearAll = () => {
+    setSearchQuery("");
+    router.push("/roles");
+  };
 
   const getCompany = (companyId: string) =>
     companies.find((c) => c.id === companyId);
@@ -115,8 +134,7 @@ export function RoleTable({ roles, companies, total, offset, pageSize }: RoleTab
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              const fd = new FormData(e.currentTarget);
-              updateParams({ search: fd.get("search") as string });
+              updateParams({ search: searchQuery });
             }}
             className="relative flex-1"
           >
@@ -124,7 +142,8 @@ export function RoleTable({ roles, companies, total, offset, pageSize }: RoleTab
             <Input
               name="search"
               placeholder="Search title, company name, location, source…"
-              defaultValue={currentSearch}
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
               className="pl-9 h-9 text-sm bg-background border-border/60"
             />
           </form>

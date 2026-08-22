@@ -2,7 +2,8 @@
 
 import { Application, Role, Company } from "@/types";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { useDebounce } from "@/lib/use-debounce";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Table,
@@ -74,6 +75,10 @@ export function ApplicationTable({
   const [selectedRowIds, setSelectedRowIds] = useState<Set<string>>(new Set());
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
 
+  const initialSearch = searchParams.get("search") || "";
+  const [searchQuery, setSearchQuery] = useState(initialSearch);
+  const debouncedSearch = useDebounce(searchQuery, 300);
+
   const updateParams = useCallback(
     (updates: Record<string, string>, resetOffset = true) => {
       const params = new URLSearchParams(searchParams.toString());
@@ -87,7 +92,21 @@ export function ApplicationTable({
     [router, searchParams]
   );
 
-  const clearAll = () => router.push("/applications");
+  useEffect(() => {
+    setSearchQuery(searchParams.get("search") || "");
+  }, [searchParams]);
+
+  useEffect(() => {
+    const currentSearchInUrl = searchParams.get("search") || "";
+    if (debouncedSearch !== currentSearchInUrl) {
+      updateParams({ search: debouncedSearch });
+    }
+  }, [debouncedSearch, searchParams, updateParams]);
+
+  const clearAll = () => {
+    setSearchQuery("");
+    router.push("/applications");
+  };
 
   const getJobDetails = (roleId: string) => {
     const role = roles.find((r) => r.id === roleId);
@@ -147,8 +166,7 @@ export function ApplicationTable({
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              const fd = new FormData(e.currentTarget);
-              updateParams({ search: fd.get("search") as string });
+              updateParams({ search: searchQuery });
             }}
             className="relative flex-1"
           >
@@ -156,7 +174,8 @@ export function ApplicationTable({
             <Input
               name="search"
               placeholder="Search company, role title, notes, contacts…"
-              defaultValue={currentSearch}
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
               className="pl-9 h-9 text-sm bg-background border-border/60"
             />
           </form>
