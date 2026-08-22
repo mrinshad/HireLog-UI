@@ -5,14 +5,26 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useState } from "react";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
-  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
 } from "@/components/ui/table";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button";
+import { buttonVariants, Button } from "@/components/ui/button";
 import { Pagination } from "@/components/ui/pagination";
 import Link from "next/link";
-import { Eye } from "lucide-react";
+import {
+  ArrowRight,
+  Calendar,
+  Eye,
+  Inbox,
+  MessageSquare,
+  Send,
+} from "lucide-react";
+import { cn } from "@/lib/utils";
 
 interface CommunicationTableProps {
   communications: Communication[];
@@ -25,7 +37,13 @@ interface CommunicationTableProps {
 }
 
 export function CommunicationTable({
-  communications, applications, roles, companies, total, offset, pageSize,
+  communications,
+  applications,
+  roles,
+  companies,
+  total,
+  offset,
+  pageSize,
 }: CommunicationTableProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -46,32 +64,47 @@ export function CommunicationTable({
 
   const getAppDetails = (applicationId: string) => {
     const app = applications.find((a) => a.id === applicationId);
-    if (!app) return { roleTitle: "Unknown", companyName: "Unknown" };
+    if (!app) return { roleTitle: "Unknown", companyName: "Unknown", appId: null };
     const role = roles.find((r) => r.id === app.role_id);
     const company = role ? companies.find((c) => c.id === role.company_id) : null;
-    return { roleTitle: role?.title || "Unknown", companyName: company?.name || "Unknown" };
+    return {
+      roleTitle: role?.title || "Unknown Role",
+      companyName: company?.name || "Unknown Company",
+      appId: app.id,
+    };
   };
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>All Communications</CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        {selectedRowIds.size > 0 && (
-          <div className="text-sm text-muted-foreground mb-2">
-            {selectedRowIds.size} row(s) selected.
-          </div>
-        )}
+    <div className="space-y-4">
+      {/* Selected feedback */}
+      {selectedRowIds.size > 0 && (
+        <div className="flex items-center justify-between px-3 py-2 rounded-lg bg-primary/5 border border-primary/20 text-xs text-foreground">
+          <span>
+            <strong className="font-semibold">{selectedRowIds.size}</strong> item
+            {selectedRowIds.size > 1 ? "s" : ""} selected
+          </span>
+          <Button
+            variant="ghost"
+            size="xs"
+            onClick={() => setSelectedRowIds(new Set())}
+            className="text-xs h-6 px-2"
+          >
+            Deselect all
+          </Button>
+        </div>
+      )}
+
+      {/* Table */}
+      <div className="rounded-xl border border-border/70 bg-card overflow-hidden shadow-2xs">
         <Table>
           <TableHeader>
-            <TableRow>
-              <TableHead className="w-[40px]">
+            <TableRow className="hover:bg-transparent border-border/60 bg-muted/20">
+              <TableHead className="w-[40px] pl-4">
                 <Checkbox
                   checked={communications.length > 0 && selectedRowIds.size === communications.length}
                   onCheckedChange={(checked) => {
                     if (checked) {
-                      setSelectedRowIds(new Set(communications.map(c => c.id)));
+                      setSelectedRowIds(new Set(communications.map((c) => c.id)));
                     } else {
                       setSelectedRowIds(new Set());
                     }
@@ -79,62 +112,99 @@ export function CommunicationTable({
                   aria-label="Select all"
                 />
               </TableHead>
-              <TableHead>Date</TableHead>
-              <TableHead>Type</TableHead>
-              <TableHead>Direction</TableHead>
-              <TableHead>Subject</TableHead>
-              <TableHead>Company</TableHead>
-              <TableHead>Role</TableHead>
-              <TableHead className="w-[60px]"></TableHead>
+              <TableHead className="text-xs font-semibold text-muted-foreground">Date</TableHead>
+              <TableHead className="text-xs font-semibold text-muted-foreground">Type</TableHead>
+              <TableHead className="text-xs font-semibold text-muted-foreground">Direction</TableHead>
+              <TableHead className="text-xs font-semibold text-muted-foreground">Subject / Summary</TableHead>
+              <TableHead className="text-xs font-semibold text-muted-foreground">Company</TableHead>
+              <TableHead className="text-xs font-semibold text-muted-foreground hidden sm:table-cell">Role</TableHead>
+              <TableHead className="w-[44px]"></TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {communications.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={8} className="text-center py-6 text-muted-foreground">
-                  No communications logged yet.
+                <TableCell colSpan={8} className="py-16 text-center">
+                  <div className="flex flex-col items-center justify-center gap-2 max-w-sm mx-auto">
+                    <MessageSquare className="h-8 w-8 text-muted-foreground/40" />
+                    <p className="text-sm font-semibold text-foreground">No communications logged yet</p>
+                    <p className="text-xs text-muted-foreground text-center">
+                      Communications logged from your application details pages will appear in this centralized view.
+                    </p>
+                  </div>
                 </TableCell>
               </TableRow>
             ) : (
               communications.map((comm) => {
-                const { roleTitle, companyName } = getAppDetails(comm.application_id);
+                const { roleTitle, companyName, appId } = getAppDetails(comm.application_id);
+                const isSelected = selectedRowIds.has(comm.id);
+
                 return (
-                  <TableRow key={comm.id}>
-                    <TableCell>
+                  <TableRow
+                    key={comm.id}
+                    className={cn(
+                      "hover:bg-muted/40 transition-colors border-border/50 group",
+                      isSelected && "bg-primary/5"
+                    )}
+                  >
+                    <TableCell className="pl-4 py-3.5">
                       <Checkbox
-                        checked={selectedRowIds.has(comm.id)}
+                        checked={isSelected}
                         onCheckedChange={(checked) => {
-                          const newSet = new Set(selectedRowIds);
-                          if (checked) newSet.add(comm.id);
-                          else newSet.delete(comm.id);
-                          setSelectedRowIds(newSet);
+                          const next = new Set(selectedRowIds);
+                          if (checked) next.add(comm.id);
+                          else next.delete(comm.id);
+                          setSelectedRowIds(next);
                         }}
-                        aria-label={`Select communication`}
+                        aria-label="Select communication"
                       />
                     </TableCell>
-                    <TableCell className="text-sm">
+                    <TableCell className="text-xs text-muted-foreground py-3.5 tabular-nums">
                       {new Date(comm.communication_date).toLocaleDateString()}
                     </TableCell>
-                    <TableCell>
-                      <Badge variant="outline">{comm.type}</Badge>
+                    <TableCell className="py-3.5">
+                      <Badge variant="outline" className="text-xs font-normal">
+                        {comm.type}
+                      </Badge>
                     </TableCell>
-                    <TableCell>
-                      <Badge variant={comm.direction === "Sent" ? "default" : "secondary"}>
+                    <TableCell className="py-3.5">
+                      <Badge
+                        variant={comm.direction === "Sent" ? "default" : "secondary"}
+                        className="text-[11px] font-normal"
+                      >
                         {comm.direction}
                       </Badge>
                     </TableCell>
-                    <TableCell className="text-sm max-w-[200px] truncate">
-                      {comm.subject || "-"}
-                    </TableCell>
-                    <TableCell className="font-medium text-sm">{companyName}</TableCell>
-                    <TableCell className="text-sm">{roleTitle}</TableCell>
-                    <TableCell>
+                    <TableCell className="text-sm font-medium text-foreground py-3.5 max-w-[240px] truncate">
                       <Link
                         href={`/communications/${comm.id}`}
-                        className={buttonVariants({ variant: "ghost", size: "icon" })}
-                        title="View details"
+                        className="hover:text-primary transition-colors inline-block max-w-[220px] truncate"
                       >
-                        <Eye className="h-4 w-4" />
+                        {comm.subject || comm.type}
+                      </Link>
+                    </TableCell>
+                    <TableCell className="font-semibold text-sm text-foreground py-3.5">
+                      {appId ? (
+                        <Link href={`/applications/${appId}`} className="hover:text-primary transition-colors">
+                          {companyName}
+                        </Link>
+                      ) : (
+                        companyName
+                      )}
+                    </TableCell>
+                    <TableCell className="text-xs text-muted-foreground hidden sm:table-cell py-3.5 max-w-[180px] truncate">
+                      {roleTitle}
+                    </TableCell>
+                    <TableCell className="py-3.5 pr-3 text-right">
+                      <Link
+                        href={`/communications/${comm.id}`}
+                        className={cn(
+                          buttonVariants({ variant: "ghost", size: "icon-xs" }),
+                          "text-muted-foreground hover:text-foreground opacity-60 group-hover:opacity-100 transition-opacity"
+                        )}
+                        title="View communication details"
+                      >
+                        <ArrowRight className="h-3.5 w-3.5" />
                       </Link>
                     </TableCell>
                   </TableRow>
@@ -144,13 +214,22 @@ export function CommunicationTable({
           </TableBody>
         </Table>
 
-        <Pagination
-          offset={offset}
-          pageSize={pageSize}
-          total={total}
-          onPaginationChange={(newOffset, newPageSize) => updateParams({ offset: String(newOffset), pageSize: String(newPageSize) }, false)}
-        />
-      </CardContent>
-    </Card>
+        {total > 0 && (
+          <div className="border-t border-border/60 p-3 bg-muted/10">
+            <Pagination
+              offset={offset}
+              pageSize={pageSize}
+              total={total}
+              onPaginationChange={(newOffset, newPageSize) =>
+                updateParams(
+                  { offset: String(newOffset), pageSize: String(newPageSize) },
+                  false
+                )
+              }
+            />
+          </div>
+        )}
+      </div>
+    </div>
   );
 }

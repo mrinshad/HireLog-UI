@@ -6,41 +6,35 @@ import {
   getStatusHistory,
   getCommunications,
 } from "@/lib/api";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import Link from "next/link";
-import {
-  Calendar,
-  ExternalLink,
-  MapPin,
-  MessageSquare,
-  User,
-  Mail,
-} from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { UpdateStatusForm } from "@/components/applications/update-status-form";
 import { CommunicationSection } from "@/components/applications/communication-section";
-import { Breadcrumbs } from "@/components/ui/breadcrumbs";
+import Link from "next/link";
+import {
+  ArrowRight,
+  Briefcase,
+  Building2,
+  Calendar,
+  CheckCircle2,
+  Clock,
+  ExternalLink,
+  History,
+  Mail,
+  MapPin,
+  MessageSquare,
+  Sparkles,
+  User,
+} from "lucide-react";
+import { cn } from "@/lib/utils";
 
 interface PageProps {
   params: Promise<{ id: string }>;
 }
 
-const getStatusColor = (status: string) => {
-  switch (status.toLowerCase()) {
-    case "interested": return "bg-slate-500 hover:bg-slate-600";
-    case "planned": return "bg-indigo-500 hover:bg-indigo-600";
-    case "applied": return "bg-blue-500 hover:bg-blue-600";
-    case "screening": return "bg-purple-500 hover:bg-purple-600";
-    case "interview": return "bg-amber-500 hover:bg-amber-600";
-    case "offer": return "bg-green-500 hover:bg-green-600";
-    case "rejected": return "bg-red-500 hover:bg-red-600";
-    case "ghosted": return "bg-gray-400 hover:bg-gray-500";
-    case "withdrawn": return "bg-gray-500 hover:bg-gray-600";
-    default: return "bg-slate-500 hover:bg-slate-600";
-  }
-};
+const PIPELINE_ORDER = ["Interested", "Planned", "Applied", "Screening", "Interview", "Offer"];
 
 export default async function ApplicationDetailsPage({ params }: PageProps) {
   const resolvedParams = await params;
@@ -62,18 +56,39 @@ export default async function ApplicationDetailsPage({ params }: PageProps) {
     ? companies.find((c) => c.id === role.company_id)
     : null;
 
+  const currentStageIdx = PIPELINE_ORDER.indexOf(application.status);
+  const isTerminal = ["Rejected", "Ghosted", "Withdrawn"].includes(application.status);
+
   return (
-    <main className="container mx-auto py-10 max-w-6xl">
-      {/* Header */}
-      <div className="mb-8">
-        <Breadcrumbs items={[{ label: "Applications", href: "/applications" }, { label: "Application Details" }]} />
-        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-4">
-          <div>
-            <h1 className="text-3xl font-bold tracking-tight mb-1">
-              {role?.title || "Unknown Role"}
-            </h1>
-            <p className="text-lg text-muted-foreground flex items-center gap-2 flex-wrap">
-              {company?.name || "Unknown Company"}
+    <div className="space-y-8 w-full">
+      {/* ── Breadcrumb & Header ── */}
+      <div className="space-y-4">
+        <Breadcrumbs
+          items={[
+            { label: "Applications", href: "/applications" },
+            { label: role?.title || "Application" },
+          ]}
+        />
+
+        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 pb-6 border-b border-border/60">
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-3 flex-wrap">
+              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+                {role?.title || "Unknown Role"}
+              </h1>
+              <StatusBadge status={application.status} size="default" />
+            </div>
+
+            <div className="flex items-center gap-3 text-sm text-muted-foreground flex-wrap">
+              {company && (
+                <Link
+                  href={`/companies/${company.id}`}
+                  className="font-medium text-foreground hover:text-primary transition-colors flex items-center gap-1.5"
+                >
+                  <Building2 className="h-4 w-4 text-muted-foreground" />
+                  {company.name}
+                </Link>
+              )}
               {role?.location && (
                 <>
                   <span>•</span>
@@ -83,172 +98,229 @@ export default async function ApplicationDetailsPage({ params }: PageProps) {
                   </span>
                 </>
               )}
-            </p>
+              {role?.job_url && (
+                <>
+                  <span>•</span>
+                  <a
+                    href={role.job_url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-primary hover:underline inline-flex items-center gap-1"
+                  >
+                    Job Listing <ExternalLink className="h-3 w-3" />
+                  </a>
+                </>
+              )}
+            </div>
           </div>
-          <Badge className={`${getStatusColor(application.status)} text-base px-4 py-1 shrink-0`}>
-            {application.status}
-          </Badge>
+
+          <div className="flex items-center gap-2 shrink-0">
+            {company && (
+              <Link
+                href={`/companies/${company.id}`}
+                className={buttonVariants({ variant: "outline", size: "sm" })}
+              >
+                View Company
+              </Link>
+            )}
+          </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* ──────── Left Column: Details + Status Update ──────── */}
-        <div className="lg:col-span-2 space-y-6">
-          {/* Application Details Card */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Application Details</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4 text-sm">
-                <div className="flex items-start gap-2">
-                  <Calendar className="h-4 w-4 mt-0.5 text-muted-foreground shrink-0" />
-                  <div>
-                    <span className="font-medium text-muted-foreground block">Applied On</span>
+      {/* ── Pipeline Progression Bar ── */}
+      <div className="rounded-xl border border-border/70 bg-card p-5 space-y-3 shadow-2xs">
+        <div className="flex items-center justify-between text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+          <span>Search Funnel Stage</span>
+          {isTerminal && (
+            <span className="text-destructive font-medium uppercase">{application.status}</span>
+          )}
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-6 gap-2">
+          {PIPELINE_ORDER.map((stage, idx) => {
+            const isCompleted = currentStageIdx > idx && !isTerminal;
+            const isCurrent = application.status.toLowerCase() === stage.toLowerCase();
+
+            return (
+              <div
+                key={stage}
+                className={cn(
+                  "flex flex-col gap-1 p-2.5 rounded-lg border text-center transition-all",
+                  isCurrent
+                    ? "border-primary bg-primary/10 text-primary font-semibold shadow-xs"
+                    : isCompleted
+                    ? "border-border/60 bg-secondary/60 text-muted-foreground"
+                    : "border-border/40 bg-muted/20 text-muted-foreground/60"
+                )}
+              >
+                <span className="text-[10px] font-mono uppercase tracking-wider">
+                  Step 0{idx + 1}
+                </span>
+                <span className="text-xs truncate">{stage}</span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* ── Main Content Grid ── */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        {/* ── Left 2 Columns: Details, Status Advancement, Communications ── */}
+        <div className="lg:col-span-2 space-y-8">
+          
+          {/* Key Details Card */}
+          <div className="rounded-xl border border-border/70 bg-card p-6 space-y-6 shadow-2xs">
+            <h2 className="text-base font-semibold text-foreground tracking-tight">
+              Application Overview
+            </h2>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4 text-sm">
+              <div className="flex items-start gap-2.5">
+                <Calendar className="h-4 w-4 mt-0.5 text-muted-foreground shrink-0" />
+                <div>
+                  <span className="text-xs font-medium text-muted-foreground block">Applied On</span>
+                  <span className="font-medium text-foreground">
                     {application.applied_date
                       ? new Date(application.applied_date).toLocaleDateString("en-US", {
                           year: "numeric",
                           month: "long",
                           day: "numeric",
                         })
-                      : "Not specified"}
-                  </div>
+                      : "Not recorded"}
+                  </span>
                 </div>
-
-                <div className="flex items-start gap-2">
-                  <MessageSquare className="h-4 w-4 mt-0.5 text-muted-foreground shrink-0" />
-                  <div>
-                    <span className="font-medium text-muted-foreground block">Reply Received</span>
-                    {application.reply_received ? (
-                      <span className="text-green-600 dark:text-green-400">
-                        Yes
-                        {application.last_reply_date &&
-                          ` — ${new Date(application.last_reply_date).toLocaleDateString()}`}
-                      </span>
-                    ) : (
-                      "No"
-                    )}
-                  </div>
-                </div>
-
-                {application.contact_person && (
-                  <div className="flex items-start gap-2">
-                    <User className="h-4 w-4 mt-0.5 text-muted-foreground shrink-0" />
-                    <div>
-                      <span className="font-medium text-muted-foreground block">Contact Person</span>
-                      {application.contact_person}
-                    </div>
-                  </div>
-                )}
-
-                {application.contact_info && (
-                  <div className="flex items-start gap-2">
-                    <Mail className="h-4 w-4 mt-0.5 text-muted-foreground shrink-0" />
-                    <div>
-                      <span className="font-medium text-muted-foreground block">Contact Info</span>
-                      {application.contact_info}
-                    </div>
-                  </div>
-                )}
-
-                {role?.source && (
-                  <div>
-                    <span className="font-medium text-muted-foreground block">Source</span>
-                    {role.source}
-                  </div>
-                )}
-
-                {role?.job_url && (
-                  <div>
-                    <span className="font-medium text-muted-foreground block">Job Link</span>
-                    <a
-                      href={role.job_url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-primary hover:underline inline-flex items-center gap-1"
-                    >
-                      View Listing <ExternalLink className="h-3 w-3" />
-                    </a>
-                  </div>
-                )}
               </div>
 
-              {application.notes && (
-                <>
-                  <Separator className="my-4" />
-                  <div className="text-sm">
-                    <span className="font-medium text-muted-foreground block mb-1">Notes</span>
-                    <p className="whitespace-pre-wrap bg-muted/50 p-3 rounded-md">
-                      {application.notes}
-                    </p>
+              <div className="flex items-start gap-2.5">
+                <MessageSquare className="h-4 w-4 mt-0.5 text-muted-foreground shrink-0" />
+                <div>
+                  <span className="text-xs font-medium text-muted-foreground block">Response Status</span>
+                  <span className="font-medium text-foreground">
+                    {application.reply_received ? (
+                      <span className="text-emerald-600 dark:text-emerald-400 font-medium">
+                        Reply Received
+                        {application.last_reply_date &&
+                          ` (${new Date(application.last_reply_date).toLocaleDateString()})`}
+                      </span>
+                    ) : (
+                      "Awaiting Reply"
+                    )}
+                  </span>
+                </div>
+              </div>
+
+              {application.contact_person && (
+                <div className="flex items-start gap-2.5">
+                  <User className="h-4 w-4 mt-0.5 text-muted-foreground shrink-0" />
+                  <div>
+                    <span className="text-xs font-medium text-muted-foreground block">Contact Person</span>
+                    <span className="font-medium text-foreground">{application.contact_person}</span>
                   </div>
-                </>
+                </div>
               )}
 
-              {/* Inline status update */}
-              <UpdateStatusForm
-                applicationId={application.id}
-                currentStatus={application.status}
-              />
-            </CardContent>
-          </Card>
+              {application.contact_info && (
+                <div className="flex items-start gap-2.5">
+                  <Mail className="h-4 w-4 mt-0.5 text-muted-foreground shrink-0" />
+                  <div>
+                    <span className="text-xs font-medium text-muted-foreground block">Contact Info</span>
+                    <span className="font-medium text-foreground">{application.contact_info}</span>
+                  </div>
+                </div>
+              )}
 
-          {/* Communications */}
+              {role?.source && (
+                <div className="flex items-start gap-2.5">
+                  <Briefcase className="h-4 w-4 mt-0.5 text-muted-foreground shrink-0" />
+                  <div>
+                    <span className="text-xs font-medium text-muted-foreground block">Role Source</span>
+                    <span className="font-medium text-foreground">{role.source}</span>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {application.notes && (
+              <>
+                <Separator className="border-border/60" />
+                <div className="space-y-1.5 text-sm">
+                  <span className="text-xs font-medium text-muted-foreground block">Candidate Notes</span>
+                  <p className="whitespace-pre-wrap rounded-lg bg-muted/40 p-3.5 text-sm text-foreground border border-border/50">
+                    {application.notes}
+                  </p>
+                </div>
+              </>
+            )}
+
+            {/* Advance Status Form */}
+            <UpdateStatusForm
+              applicationId={application.id}
+              currentStatus={application.status}
+            />
+          </div>
+
+          {/* Communications Section */}
           <CommunicationSection
             applicationId={application.id}
             communications={communications}
           />
         </div>
 
-        {/* ──────── Right Column: Timeline ──────── */}
-        <div>
-          <Card className="sticky top-24">
-            <CardHeader>
-              <CardTitle>Timeline</CardTitle>
-              <CardDescription>Status change history</CardDescription>
-            </CardHeader>
-            <CardContent>
-              {history.length === 0 ? (
-                <p className="text-sm text-muted-foreground">
-                  No history recorded yet.
-                </p>
-              ) : (
-                <div className="relative border-l-2 border-muted-foreground/20 ml-3 space-y-6">
-                  {history.map((record, idx) => (
-                    <div key={record.id} className="relative pl-6">
-                      {/* Dot */}
+        {/* ── Right 1 Column: Timeline & History ── */}
+        <div className="space-y-6">
+          <div className="rounded-xl border border-border/70 bg-card p-5 space-y-4 shadow-2xs sticky top-20">
+            <div className="flex items-center justify-between pb-3 border-b border-border/60">
+              <h2 className="text-base font-semibold text-foreground tracking-tight flex items-center gap-2">
+                <History className="h-4 w-4 text-muted-foreground" />
+                Status Timeline
+              </h2>
+              <span className="text-xs text-muted-foreground tabular-nums">
+                {history.length} event{history.length !== 1 ? "s" : ""}
+              </span>
+            </div>
+
+            {history.length === 0 ? (
+              <p className="text-xs text-muted-foreground py-4 text-center">
+                No status transitions recorded yet.
+              </p>
+            ) : (
+              <div className="relative pl-5 border-l-2 border-border space-y-6 my-2">
+                {history.map((record, idx) => {
+                  const isLatest = idx === 0;
+                  return (
+                    <div key={record.id} className="relative">
+                      {/* Node circle */}
                       <span
-                        className={`absolute -left-[7px] top-1 w-3 h-3 rounded-full border-2 border-background ${
-                          idx === 0 ? "bg-primary" : "bg-muted-foreground/40"
-                        }`}
+                        className={cn(
+                          "absolute -left-[27px] top-1 h-3.5 w-3.5 rounded-full border-2 border-card",
+                          isLatest ? "bg-primary ring-2 ring-primary/20" : "bg-muted-foreground/50"
+                        )}
                       />
-                      <div className="flex flex-col gap-0.5">
-                        <Badge
-                          variant="outline"
-                          className="w-fit text-xs font-semibold"
-                        >
-                          {record.status}
-                        </Badge>
-                        <span className="text-xs text-muted-foreground">
-                          {new Date(record.changed_at).toLocaleString("en-US", {
-                            dateStyle: "medium",
-                            timeStyle: "short",
-                          })}
-                        </span>
+                      <div className="space-y-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <StatusBadge status={record.status} size="sm" />
+                          <span className="text-[11px] text-muted-foreground tabular-nums">
+                            {new Date(record.changed_at).toLocaleDateString("en-US", {
+                              month: "short",
+                              day: "numeric",
+                            })}
+                          </span>
+                        </div>
                         {record.notes && (
-                          <p className="text-sm mt-1 text-muted-foreground bg-muted/30 p-2 rounded">
+                          <p className="text-xs text-muted-foreground bg-muted/40 p-2.5 rounded-md border border-border/40 mt-1">
                             {record.notes}
                           </p>
                         )}
                       </div>
                     </div>
-                  ))}
-                </div>
-              )}
-            </CardContent>
-          </Card>
+                  );
+                })}
+              </div>
+            )}
+          </div>
         </div>
       </div>
-    </main>
+    </div>
   );
 }

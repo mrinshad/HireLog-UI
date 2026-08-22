@@ -26,10 +26,20 @@ export default async function RolesPage({ searchParams }: PageProps) {
   ]);
 
   return (
-    <main className="container mx-auto py-10 max-w-6xl">
-      <div className="flex justify-between items-center mb-8">
-        <h1 className="text-3xl font-bold tracking-tight">Roles</h1>
-        <Link href="/roles/new" className={buttonVariants({ variant: "default" })}>
+    <div className="space-y-6 w-full">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-border/60">
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+            Saved Job Roles
+          </h1>
+          <p className="text-sm text-muted-foreground mt-1">
+            Track open positions, target titles, and job posting URLs across companies.
+          </p>
+        </div>
+        <Link
+          href="/roles/new"
+          className={buttonVariants({ variant: "default", size: "sm", className: "h-9 font-medium shrink-0" })}
+        >
           Add Role
         </Link>
       </div>
@@ -41,6 +51,6 @@ export default async function RolesPage({ searchParams }: PageProps) {
         offset={offset}
         pageSize={pageSize}
       />
-    </main>
+    </div>
   );
 }

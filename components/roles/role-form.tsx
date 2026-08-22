@@ -48,21 +48,23 @@ export function RoleForm({ companies, initialData }: RoleFormProps) {
     formState: { errors },
   } = useForm<RoleFormValues>({
     resolver: zodResolver(formSchema),
-    defaultValues: initialData ? {
-      company_id: initialData.company_id,
-      title: initialData.title,
-      job_url: initialData.job_url || "",
-      location: initialData.location || "",
-      source: initialData.source || "",
-      notes: initialData.notes || "",
-    } : {
-      company_id: "",
-      title: "",
-      job_url: "",
-      location: "",
-      source: "",
-      notes: "",
-    },
+    defaultValues: initialData
+      ? {
+          company_id: initialData.company_id,
+          title: initialData.title,
+          job_url: initialData.job_url || "",
+          location: initialData.location || "",
+          source: initialData.source || "",
+          notes: initialData.notes || "",
+        }
+      : {
+          company_id: "",
+          title: "",
+          job_url: "",
+          location: "",
+          source: "",
+          notes: "",
+        },
   });
 
   async function onSubmit(values: RoleFormValues) {
@@ -82,7 +84,7 @@ export function RoleForm({ companies, initialData }: RoleFormProps) {
         toast.success("Role updated", { description: `${values.title} has been updated.` });
       } else {
         await createRole(payload);
-        toast.success("Role added", { description: `${values.title} has been added.` });
+        toast.success("Role added", { description: `${values.title} has been saved.` });
       }
 
       router.refresh();
@@ -96,20 +98,30 @@ export function RoleForm({ companies, initialData }: RoleFormProps) {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="space-y-2">
-          <Label htmlFor="company_id">Company *</Label>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div className="space-y-1.5 md:col-span-2">
+          <Label htmlFor="company_id" className="text-xs font-medium text-foreground">
+            Target Company *
+          </Label>
           <Controller
             control={control}
             name="company_id"
             render={({ field }) => (
-              <Select onValueChange={(val) => { if (val) field.onChange(val); }} defaultValue={field.value}>
-                <SelectTrigger id="company_id">
-                  <SelectValue placeholder="Select a company" />
+              <Select
+                onValueChange={(val) => { if (val) field.onChange(val); }}
+                defaultValue={field.value}
+              >
+                <SelectTrigger id="company_id" className="h-10 text-xs sm:text-sm bg-background">
+                  <SelectValue placeholder="Select target company" />
                 </SelectTrigger>
                 <SelectContent>
                   {companies.map((company) => (
-                    <SelectItem key={company.id} value={company.id} label={company.name}>
+                    <SelectItem
+                      key={company.id}
+                      value={company.id}
+                      label={company.name}
+                      className="text-xs sm:text-sm"
+                    >
                       {company.name}
                     </SelectItem>
                   ))}
@@ -118,63 +130,108 @@ export function RoleForm({ companies, initialData }: RoleFormProps) {
             )}
           />
           {errors.company_id && (
-            <p className="text-sm font-medium text-destructive">{errors.company_id.message}</p>
+            <p className="text-xs font-medium text-destructive">{errors.company_id.message}</p>
           )}
         </div>
 
-        <div className="space-y-2">
-          <Label htmlFor="title">Job Title *</Label>
-          <Input id="title" placeholder="e.g. Senior Frontend Engineer" {...register("title")} />
+        <div className="space-y-1.5 md:col-span-2">
+          <Label htmlFor="title" className="text-xs font-medium text-foreground">
+            Role Title *
+          </Label>
+          <Input
+            id="title"
+            placeholder="e.g. Senior Frontend Engineer, Staff Product Designer"
+            className="h-10 text-xs sm:text-sm bg-background"
+            {...register("title")}
+          />
           {errors.title && (
-            <p className="text-sm font-medium text-destructive">{errors.title.message}</p>
+            <p className="text-xs font-medium text-destructive">{errors.title.message}</p>
           )}
         </div>
 
-        <div className="space-y-2">
-          <Label htmlFor="job_url">Job URL</Label>
-          <Input id="job_url" placeholder="https://..." type="url" {...register("job_url")} />
+        <div className="space-y-1.5">
+          <Label htmlFor="location" className="text-xs font-medium text-foreground">
+            Location
+          </Label>
+          <Input
+            id="location"
+            placeholder="e.g. Remote, San Francisco, CA"
+            className="h-10 text-xs sm:text-sm bg-background"
+            {...register("location")}
+          />
         </div>
 
-        <div className="space-y-2">
-          <Label htmlFor="location">Location</Label>
-          <Input id="location" placeholder="e.g. Remote, New York" {...register("location")} />
-        </div>
-
-        <div className="space-y-2">
-          <Label htmlFor="source">Source</Label>
+        <div className="space-y-1.5">
+          <Label htmlFor="source" className="text-xs font-medium text-foreground">
+            Listing Source
+          </Label>
           <Controller
             control={control}
             name="source"
             render={({ field }) => (
-              <Select onValueChange={(val) => field.onChange(val)} defaultValue={field.value || undefined}>
-                <SelectTrigger id="source">
-                  <SelectValue placeholder="Select a source" />
+              <Select
+                onValueChange={(val) => field.onChange(val)}
+                defaultValue={field.value || undefined}
+              >
+                <SelectTrigger id="source" className="h-10 text-xs sm:text-sm bg-background">
+                  <SelectValue placeholder="Select job source" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="LinkedIn">LinkedIn</SelectItem>
-                  <SelectItem value="Company Website">Company Website</SelectItem>
-                  <SelectItem value="Referral">Referral</SelectItem>
-                  <SelectItem value="Indeed">Indeed</SelectItem>
-                  <SelectItem value="Wellfound">Wellfound</SelectItem>
-                  <SelectItem value="Other">Other</SelectItem>
+                  <SelectItem value="LinkedIn" className="text-xs sm:text-sm">LinkedIn</SelectItem>
+                  <SelectItem value="Company Website" className="text-xs sm:text-sm">Company Website</SelectItem>
+                  <SelectItem value="Referral" className="text-xs sm:text-sm">Referral</SelectItem>
+                  <SelectItem value="Indeed" className="text-xs sm:text-sm">Indeed</SelectItem>
+                  <SelectItem value="Wellfound" className="text-xs sm:text-sm">Wellfound</SelectItem>
+                  <SelectItem value="Other" className="text-xs sm:text-sm">Other</SelectItem>
                 </SelectContent>
               </Select>
             )}
           />
         </div>
+
+        <div className="space-y-1.5 md:col-span-2">
+          <Label htmlFor="job_url" className="text-xs font-medium text-foreground">
+            Job Posting URL
+          </Label>
+          <Input
+            id="job_url"
+            placeholder="https://..."
+            type="url"
+            className="h-10 text-xs sm:text-sm bg-background"
+            {...register("job_url")}
+          />
+        </div>
       </div>
 
-      <div className="space-y-2">
-        <Label htmlFor="notes">Notes</Label>
-        <Textarea id="notes" placeholder="Any specific requirements..." className="resize-none" {...register("notes")} />
+      <div className="space-y-1.5">
+        <Label htmlFor="notes" className="text-xs font-medium text-foreground">
+          Role Requirements & Preparation Notes
+        </Label>
+        <Textarea
+          id="notes"
+          placeholder="Required tech stack, salary range, team notes…"
+          className="resize-none text-xs sm:text-sm bg-background"
+          rows={3}
+          {...register("notes")}
+        />
       </div>
 
-      <div className="flex justify-end gap-4">
-        <Button type="button" variant="outline" onClick={() => router.back()} disabled={isSubmitting}>
+      <div className="flex justify-end gap-3 pt-4 border-t border-border/60">
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => router.back()}
+          disabled={isSubmitting}
+          className="text-xs h-9"
+        >
           Cancel
         </Button>
-        <Button type="submit" disabled={isSubmitting}>
-          {isSubmitting ? "Saving..." : initialData ? "Update Role" : "Save Role"}
+        <Button type="submit" disabled={isSubmitting} className="text-xs h-9">
+          {isSubmitting
+            ? "Saving…"
+            : initialData
+            ? "Update Role"
+            : "Save Role"}
         </Button>
       </div>
     </form>

@@ -35,11 +35,18 @@ export default async function FollowUpApplicationsPage({ searchParams }: FollowU
   ]);
 
   return (
-    <main className="container mx-auto py-10 max-w-6xl">
+    <div className="space-y-6 w-full">
       <Breadcrumbs items={[{ label: "Dashboard", href: "/" }, { label: "Follow-up Applications" }]} />
       
-      <div className="flex justify-between items-center mt-6 mb-8">
-        <h1 className="text-3xl font-bold tracking-tight">Follow-up Applications</h1>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-border/60">
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+            Follow-up Queue
+          </h1>
+          <p className="text-sm text-muted-foreground mt-1">
+            Applications in active stages (Applied, Screening, Interview, Offer) requiring review or response.
+          </p>
+        </div>
       </div>
 
       <ApplicationTable
@@ -50,6 +57,6 @@ export default async function FollowUpApplicationsPage({ searchParams }: FollowU
         offset={offset}
         pageSize={result.page_size}
       />
-    </main>
+    </div>
   );
 }

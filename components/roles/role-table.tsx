@@ -5,15 +5,32 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useMemo, useState } from "react";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
-  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
 } from "@/components/ui/table";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { FilterCombobox } from "@/components/ui/filter-combobox";
 import { Pagination } from "@/components/ui/pagination";
-import { Search, X } from "lucide-react";
+import {
+  ArrowRight,
+  Briefcase,
+  Building2,
+  Edit2,
+  ExternalLink,
+  Filter,
+  MapPin,
+  Plus,
+  Search,
+  X,
+} from "lucide-react";
+import Link from "next/link";
+import { cn } from "@/lib/utils";
 
 interface RoleTableProps {
   roles: Role[];
@@ -27,6 +44,7 @@ export function RoleTable({ roles, companies, total, offset, pageSize }: RoleTab
   const router = useRouter();
   const searchParams = useSearchParams();
   const [selectedRowIds, setSelectedRowIds] = useState<Set<string>>(new Set());
+  const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
 
   const updateParams = useCallback(
     (updates: Record<string, string>, resetOffset = true) => {
@@ -43,71 +61,103 @@ export function RoleTable({ roles, companies, total, offset, pageSize }: RoleTab
 
   const clearAll = () => router.push("/roles");
 
-  const getCompanyName = (companyId: string) =>
-    companies.find((c) => c.id === companyId)?.name || "Unknown Company";
+  const getCompany = (companyId: string) =>
+    companies.find((c) => c.id === companyId);
 
   const companyOptions = companies.map((c) => ({ value: c.id, label: c.name }));
 
-  // Extract unique sources from currently loaded roles + all visible roles
   const sourceOptions = useMemo(() => {
     const sources = new Set<string>();
-    roles.forEach((r) => { if (r.source) sources.add(r.source); });
-    return Array.from(sources).sort().map((s) => ({ value: s, label: s }));
+    roles.forEach((r) => {
+      if (r.source) sources.add(r.source);
+    });
+    return Array.from(sources)
+      .sort()
+      .map((s) => ({ value: s, label: s }));
   }, [roles]);
 
   const currentSearch = searchParams.get("search") || "";
-  const hasFilters =
-    searchParams.get("search") ||
-    searchParams.get("company_id") ||
-    searchParams.get("source") ||
-    searchParams.get("created_from") ||
-    searchParams.get("created_to");
+  const currentCompanyId = searchParams.get("company_id") || "";
+  const currentSource = searchParams.get("source") || "";
+  const currentCreatedFrom = searchParams.get("created_from") || "";
+  const currentCreatedTo = searchParams.get("created_to") || "";
+
+  const activeFiltersCount = [
+    currentSearch,
+    currentCompanyId,
+    currentSource,
+    currentCreatedFrom,
+    currentCreatedTo,
+  ].filter(Boolean).length;
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Job Roles Directory</CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        {/* Search + Filters */}
-        <div className="space-y-3">
+    <div className="space-y-4">
+      {/* ── Toolbar & Filter Bar ── */}
+      <div className="rounded-xl border border-border/70 bg-card p-4 space-y-3.5 shadow-2xs">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
           <form
             onSubmit={(e) => {
               e.preventDefault();
               const fd = new FormData(e.currentTarget);
               updateParams({ search: fd.get("search") as string });
             }}
-            className="flex gap-2"
+            className="relative flex-1"
           >
-            <div className="relative flex-1">
-              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                name="search"
-                placeholder="Search company, title, notes…"
-                defaultValue={currentSearch}
-                className="pl-9 h-9"
-              />
-            </div>
-            <Button type="submit" size="sm" variant="secondary">Search</Button>
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              name="search"
+              placeholder="Search title, company name, location, source…"
+              defaultValue={currentSearch}
+              className="pl-9 h-9 text-sm bg-background border-border/60"
+            />
           </form>
 
-          <div className="flex flex-wrap gap-3 items-end">
-            <div className="space-y-1 min-w-[180px]">
-              <Label className="text-xs">Company</Label>
+          <Button
+            type="button"
+            variant={showAdvancedFilters || activeFiltersCount > 0 ? "secondary" : "outline"}
+            size="sm"
+            onClick={() => setShowAdvancedFilters(!showAdvancedFilters)}
+            className="h-9 text-xs font-medium gap-1.5 shrink-0"
+          >
+            <Filter className="h-3.5 w-3.5" />
+            <span>Filters</span>
+            {activeFiltersCount > 0 && (
+              <span className="ml-1 rounded-full bg-primary px-1.5 py-0.2 text-[10px] font-semibold text-primary-foreground">
+                {activeFiltersCount}
+              </span>
+            )}
+          </Button>
+
+          {activeFiltersCount > 0 && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={clearAll}
+              className="h-9 text-xs text-muted-foreground hover:text-foreground shrink-0"
+            >
+              <X className="h-3.5 w-3.5 mr-1" /> Clear
+            </Button>
+          )}
+        </div>
+
+        {showAdvancedFilters && (
+          <div className="pt-3 border-t border-border/50 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 animate-in fade-in duration-150">
+            <div className="space-y-1">
+              <Label className="text-xs text-muted-foreground">Filter by Company</Label>
               <FilterCombobox
                 options={companyOptions}
-                value={searchParams.get("company_id") || ""}
+                value={currentCompanyId}
                 onValueChange={(v) => updateParams({ company_id: v })}
                 placeholder="All companies"
                 searchPlaceholder="Search companies…"
               />
             </div>
 
-            <div className="space-y-1 min-w-[140px]">
-              <Label className="text-xs">Source</Label>
+            <div className="space-y-1">
+              <Label className="text-xs text-muted-foreground">Posting Source</Label>
               <FilterCombobox
                 options={sourceOptions}
-                value={searchParams.get("source") || ""}
+                value={currentSource}
                 onValueChange={(v) => updateParams({ source: v })}
                 placeholder="All sources"
                 searchPlaceholder="Search sources…"
@@ -115,48 +165,57 @@ export function RoleTable({ roles, companies, total, offset, pageSize }: RoleTab
             </div>
 
             <div className="space-y-1">
-              <Label className="text-xs">Added from</Label>
+              <Label className="text-xs text-muted-foreground">Added From</Label>
               <Input
                 type="date"
-                className="h-9 text-sm w-[140px]"
-                value={searchParams.get("created_from") || ""}
+                className="h-9 text-xs bg-background"
+                value={currentCreatedFrom}
                 onChange={(e) => updateParams({ created_from: e.target.value })}
               />
             </div>
 
             <div className="space-y-1">
-              <Label className="text-xs">Added to</Label>
+              <Label className="text-xs text-muted-foreground">Added To</Label>
               <Input
                 type="date"
-                className="h-9 text-sm w-[140px]"
-                value={searchParams.get("created_to") || ""}
+                className="h-9 text-xs bg-background"
+                value={currentCreatedTo}
                 onChange={(e) => updateParams({ created_to: e.target.value })}
               />
             </div>
-
-            {hasFilters && (
-              <Button variant="ghost" size="sm" onClick={clearAll} className="h-9">
-                <X className="h-3.5 w-3.5 mr-1" /> Clear
-              </Button>
-            )}
-          </div>
-        </div>
-
-        {/* Table */}
-        {selectedRowIds.size > 0 && (
-          <div className="text-sm text-muted-foreground mb-2">
-            {selectedRowIds.size} row(s) selected.
           </div>
         )}
+      </div>
+
+      {/* Selected feedback */}
+      {selectedRowIds.size > 0 && (
+        <div className="flex items-center justify-between px-3 py-2 rounded-lg bg-primary/5 border border-primary/20 text-xs text-foreground">
+          <span>
+            <strong className="font-semibold">{selectedRowIds.size}</strong> role
+            {selectedRowIds.size > 1 ? "s" : ""} selected
+          </span>
+          <Button
+            variant="ghost"
+            size="xs"
+            onClick={() => setSelectedRowIds(new Set())}
+            className="text-xs h-6 px-2"
+          >
+            Deselect all
+          </Button>
+        </div>
+      )}
+
+      {/* Table */}
+      <div className="rounded-xl border border-border/70 bg-card overflow-hidden shadow-2xs">
         <Table>
           <TableHeader>
-            <TableRow>
-              <TableHead className="w-[40px]">
+            <TableRow className="hover:bg-transparent border-border/60 bg-muted/20">
+              <TableHead className="w-[40px] pl-4">
                 <Checkbox
                   checked={roles.length > 0 && selectedRowIds.size === roles.length}
                   onCheckedChange={(checked) => {
                     if (checked) {
-                      setSelectedRowIds(new Set(roles.map(r => r.id)));
+                      setSelectedRowIds(new Set(roles.map((r) => r.id)));
                     } else {
                       setSelectedRowIds(new Set());
                     }
@@ -164,63 +223,159 @@ export function RoleTable({ roles, companies, total, offset, pageSize }: RoleTab
                   aria-label="Select all"
                 />
               </TableHead>
-              <TableHead>Role Title</TableHead>
-              <TableHead>Company</TableHead>
-              <TableHead>Location</TableHead>
-              <TableHead>Source</TableHead>
-              <TableHead className="text-right">Added</TableHead>
+              <TableHead className="text-xs font-semibold text-muted-foreground">Role Title</TableHead>
+              <TableHead className="text-xs font-semibold text-muted-foreground">Company</TableHead>
+              <TableHead className="text-xs font-semibold text-muted-foreground hidden sm:table-cell">Location</TableHead>
+              <TableHead className="text-xs font-semibold text-muted-foreground hidden md:table-cell">Source</TableHead>
+              <TableHead className="text-xs font-semibold text-muted-foreground text-right pr-4">Added Date</TableHead>
+              <TableHead className="w-[80px]"></TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {roles.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6} className="text-center py-6 text-muted-foreground">
-                  {hasFilters ? "No roles match your filters." : "No roles tracked yet."}
+                <TableCell colSpan={7} className="py-16 text-center">
+                  <div className="flex flex-col items-center justify-center gap-2 max-w-sm mx-auto">
+                    <Briefcase className="h-8 w-8 text-muted-foreground/40" />
+                    <p className="text-sm font-semibold text-foreground">
+                      {activeFiltersCount > 0 ? "No matching roles found" : "No saved roles yet"}
+                    </p>
+                    <p className="text-xs text-muted-foreground text-center">
+                      {activeFiltersCount > 0
+                        ? "Try clearing your filters to see all available roles."
+                        : "Save job roles you intend to apply to or are tracking."}
+                    </p>
+                    {activeFiltersCount > 0 ? (
+                      <Button variant="outline" size="sm" onClick={clearAll} className="mt-2 text-xs">
+                        Clear All Filters
+                      </Button>
+                    ) : (
+                      <Link
+                        href="/roles/new"
+                        className={cn(buttonVariants({ variant: "default", size: "sm" }), "mt-2 text-xs")}
+                      >
+                        Add Job Role
+                      </Link>
+                    )}
+                  </div>
                 </TableCell>
               </TableRow>
             ) : (
-              roles.map((role) => (
-                <TableRow key={role.id}>
-                  <TableCell>
-                    <Checkbox
-                      checked={selectedRowIds.has(role.id)}
-                      onCheckedChange={(checked) => {
-                        const newSet = new Set(selectedRowIds);
-                        if (checked) newSet.add(role.id);
-                        else newSet.delete(role.id);
-                        setSelectedRowIds(newSet);
-                      }}
-                      aria-label={`Select ${role.title}`}
-                    />
-                  </TableCell>
-                  <TableCell className="font-medium">
-                    {role.job_url ? (
-                      <a href={role.job_url} target="_blank" rel="noreferrer" className="text-primary hover:underline">
-                        {role.title}
-                      </a>
-                    ) : (
-                      role.title
+              roles.map((role) => {
+                const company = getCompany(role.company_id);
+                const isSelected = selectedRowIds.has(role.id);
+
+                return (
+                  <TableRow
+                    key={role.id}
+                    className={cn(
+                      "hover:bg-muted/40 transition-colors border-border/50 group",
+                      isSelected && "bg-primary/5"
                     )}
-                  </TableCell>
-                  <TableCell>{getCompanyName(role.company_id)}</TableCell>
-                  <TableCell>{role.location || "-"}</TableCell>
-                  <TableCell>{role.source || "-"}</TableCell>
-                  <TableCell className="text-right text-sm text-muted-foreground">
-                    {new Date(role.created_at).toLocaleDateString()}
-                  </TableCell>
-                </TableRow>
-              ))
+                  >
+                    <TableCell className="pl-4 py-3.5">
+                      <Checkbox
+                        checked={isSelected}
+                        onCheckedChange={(checked) => {
+                          const next = new Set(selectedRowIds);
+                          if (checked) next.add(role.id);
+                          else next.delete(role.id);
+                          setSelectedRowIds(next);
+                        }}
+                        aria-label={`Select ${role.title}`}
+                      />
+                    </TableCell>
+                    <TableCell className="font-semibold text-sm text-foreground py-3.5">
+                      <div className="flex items-center gap-1.5 max-w-[200px] truncate">
+                        {role.title}
+                        {role.job_url && (
+                          <a
+                            href={role.job_url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-muted-foreground hover:text-primary transition-colors"
+                            title="Open job listing"
+                          >
+                            <ExternalLink className="h-3 w-3" />
+                          </a>
+                        )}
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-sm text-muted-foreground py-3.5">
+                      {company ? (
+                        <Link
+                          href={`/companies/${company.id}`}
+                          className="hover:text-foreground transition-colors max-w-[160px] truncate inline-block"
+                        >
+                          {company.name}
+                        </Link>
+                      ) : (
+                        "Unknown"
+                      )}
+                    </TableCell>
+                    <TableCell className="text-xs text-muted-foreground hidden sm:table-cell py-3.5">
+                      {role.location ? (
+                        <span className="inline-flex items-center gap-1 max-w-[140px] truncate">
+                          <MapPin className="h-3 w-3 text-muted-foreground/60 shrink-0" />
+                          {role.location}
+                        </span>
+                      ) : (
+                        "—"
+                      )}
+                    </TableCell>
+                    <TableCell className="text-xs text-muted-foreground hidden md:table-cell py-3.5">
+                      {role.source || "—"}
+                    </TableCell>
+                    <TableCell className="text-xs text-muted-foreground text-right pr-4 py-3.5 tabular-nums">
+                      {new Date(role.created_at).toLocaleDateString()}
+                    </TableCell>
+                    <TableCell className="py-3.5 pr-3 text-right">
+                      <div className="flex items-center justify-end gap-1">
+                        <Link
+                          href={`/roles/${role.id}/edit`}
+                          className={cn(
+                            buttonVariants({ variant: "ghost", size: "icon-xs" }),
+                            "text-muted-foreground hover:text-foreground opacity-60 group-hover:opacity-100 transition-opacity"
+                          )}
+                          title="Edit role"
+                        >
+                          <Edit2 className="h-3.5 w-3.5" />
+                        </Link>
+                        <Link
+                          href={`/applications/new?role_id=${role.id}`}
+                          className={cn(
+                            buttonVariants({ variant: "ghost", size: "icon-xs" }),
+                            "text-primary hover:bg-primary/10 opacity-70 group-hover:opacity-100 transition-opacity"
+                          )}
+                          title="Track application for this role"
+                        >
+                          <Plus className="h-3.5 w-3.5" />
+                        </Link>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                );
+              })
             )}
           </TableBody>
         </Table>
 
-        <Pagination
-          offset={offset}
-          pageSize={pageSize}
-          total={total}
-          onPaginationChange={(newOffset, newPageSize) => updateParams({ offset: String(newOffset), pageSize: String(newPageSize) }, false)}
-        />
-      </CardContent>
-    </Card>
+        {total > 0 && (
+          <div className="border-t border-border/60 p-3 bg-muted/10">
+            <Pagination
+              offset={offset}
+              pageSize={pageSize}
+              total={total}
+              onPaginationChange={(newOffset, newPageSize) =>
+                updateParams(
+                  { offset: String(newOffset), pageSize: String(newPageSize) },
+                  false
+                )
+              }
+            />
+          </div>
+        )}
+      </div>
+    </div>
   );
 }

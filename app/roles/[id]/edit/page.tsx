@@ -1,6 +1,5 @@
 import { getCompanies, getRole } from "@/lib/api";
 import { RoleForm } from "@/components/roles/role-form";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { notFound } from "next/navigation";
 
@@ -20,19 +19,25 @@ export default async function EditRolePage({ params }: EditRolePageProps) {
   }
 
   return (
-    <main className="container mx-auto py-10 max-w-3xl">
-      <Breadcrumbs items={[{ label: "Roles", href: "/roles" }, { label: "Edit Role" }]} />
-      <Card>
-        <CardHeader>
-          <CardTitle>Edit Role</CardTitle>
-          <CardDescription>
-            Update details for {role.title}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <RoleForm companies={companies} initialData={role} />
-        </CardContent>
-      </Card>
-    </main>
+    <div className="max-w-3xl mx-auto space-y-6">
+      <Breadcrumbs
+        items={[
+          { label: "Roles", href: "/roles" },
+          { label: role.title },
+          { label: "Edit" },
+        ]}
+      />
+      <div className="rounded-xl border border-border/70 bg-card p-6 sm:p-8 space-y-6 shadow-2xs">
+        <div className="pb-4 border-b border-border/60">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
+            Edit Role
+          </h1>
+          <p className="text-xs sm:text-sm text-muted-foreground mt-1">
+            Update job details, link, or requirements for {role.title}.
+          </p>
+        </div>
+        <RoleForm companies={companies} initialData={role} />
+      </div>
+    </div>
   );
 }

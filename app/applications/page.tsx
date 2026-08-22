@@ -30,11 +30,21 @@ export default async function ApplicationsPage({ searchParams }: ApplicationsPag
   ]);
 
   return (
-    <main className="container mx-auto py-10 max-w-6xl">
-      <div className="flex justify-between items-center mb-8">
-        <h1 className="text-3xl font-bold tracking-tight">Applications</h1>
-        <Link href="/applications/new" className={buttonVariants({ variant: "default" })}>
-          New Application
+    <div className="space-y-6 w-full">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-border/60">
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+            Applications Master Tracker
+          </h1>
+          <p className="text-sm text-muted-foreground mt-1">
+            Search, filter, and track all submitted and in-progress job applications.
+          </p>
+        </div>
+        <Link
+          href="/applications/new"
+          className={buttonVariants({ variant: "default", size: "sm", className: "h-9 font-medium shrink-0" })}
+        >
+          Track New Application
         </Link>
       </div>
 
@@ -46,6 +56,6 @@ export default async function ApplicationsPage({ searchParams }: ApplicationsPag
         offset={offset}
         pageSize={pageSize}
       />
-    </main>
+    </div>
   );
 }

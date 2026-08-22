@@ -1,4 +1,4 @@
-import { Geist_Mono, Raleway } from "next/font/google"
+import { Geist_Mono, Inter } from "next/font/google"
 
 import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
@@ -7,7 +7,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/lib/auth-context";
 import { AuthNavbar } from "@/components/auth-navbar";
 
-const raleway = Raleway({ subsets: ['latin'], variable: '--font-sans' })
+const inter = Inter({ subsets: ['latin'], variable: '--font-sans' })
 
 const fontMono = Geist_Mono({
   subsets: ["latin"],
@@ -19,15 +19,15 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode
 }>) {
-return (
-<html lang="en" suppressHydrationWarning>
-<body className={cn(
-  "min-h-screen flex flex-col antialiased",
-      fontMono.variable,
-"font-sans",
-      raleway.variable
-    )}>
-<ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+  return (
+    <html lang="en" suppressHydrationWarning>
+      <body className={cn(
+        "min-h-screen flex flex-col antialiased bg-background text-foreground selection:bg-primary/20 selection:text-primary",
+        fontMono.variable,
+        inter.variable,
+        "font-sans"
+      )}>
+        <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
 <AuthProvider>
 <AuthNavbar />
 <main className="flex-1 w-full">

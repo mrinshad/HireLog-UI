@@ -19,6 +19,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "sonner";
 
 const STATUSES = [
@@ -60,6 +61,7 @@ export function ApplicationForm({ roles, companies, initialData }: ApplicationFo
     register,
     handleSubmit,
     control,
+    watch,
     formState: { errors },
   } = useForm<ApplicationFormValues>({
     resolver: zodResolver(formSchema),
@@ -80,8 +82,8 @@ export function ApplicationForm({ roles, companies, initialData }: ApplicationFo
         }
       : {
           role_id: "",
-          status: "Interested",
-          applied_date: "",
+          status: "Applied",
+          applied_date: new Date().toISOString().split("T")[0],
           reply_received: false,
           last_reply_date: "",
           contact_person: "",
@@ -89,6 +91,8 @@ export function ApplicationForm({ roles, companies, initialData }: ApplicationFo
           notes: "",
         },
   });
+
+  const replyReceived = watch("reply_received");
 
   const getRoleLabel = (role: Role) => {
     const company = companies.find((c) => c.id === role.company_id);
@@ -117,7 +121,7 @@ export function ApplicationForm({ roles, companies, initialData }: ApplicationFo
 
       toast.success(
         initialData ? "Application updated" : "Application tracked",
-        { description: "Your application has been saved." }
+        { description: "Your application details have been saved." }
       );
 
       router.refresh();
@@ -141,10 +145,12 @@ export function ApplicationForm({ roles, companies, initialData }: ApplicationFo
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
         {/* Role Selection */}
-        <div className="space-y-2">
-          <Label htmlFor="role_id">Job Role *</Label>
+        <div className="space-y-1.5 sm:col-span-2">
+          <Label htmlFor="role_id" className="text-xs font-medium text-foreground">
+            Target Job Role *
+          </Label>
           <Controller
             control={control}
             name="role_id"
@@ -154,12 +160,12 @@ export function ApplicationForm({ roles, companies, initialData }: ApplicationFo
                 defaultValue={field.value}
                 disabled={!!initialData}
               >
-                <SelectTrigger id="role_id">
-                  <SelectValue placeholder="Select a role" />
+                <SelectTrigger id="role_id" className="h-10 text-xs sm:text-sm bg-background">
+                  <SelectValue placeholder="Select target company & role…" />
                 </SelectTrigger>
                 <SelectContent>
                   {roles.map((role) => (
-                    <SelectItem key={role.id} value={role.id} label={getRoleLabel(role)}>
+                    <SelectItem key={role.id} value={role.id} label={getRoleLabel(role)} className="text-xs sm:text-sm">
                       {getRoleLabel(role)}
                     </SelectItem>
                   ))}
@@ -168,26 +174,26 @@ export function ApplicationForm({ roles, companies, initialData }: ApplicationFo
             )}
           />
           {errors.role_id && (
-            <p className="text-sm font-medium text-destructive">
-              {errors.role_id.message}
-            </p>
+            <p className="text-xs font-medium text-destructive">{errors.role_id.message}</p>
           )}
         </div>
 
         {/* Status */}
-        <div className="space-y-2">
-          <Label htmlFor="status">Current Status *</Label>
+        <div className="space-y-1.5">
+          <Label htmlFor="status" className="text-xs font-medium text-foreground">
+            Current Stage *
+          </Label>
           <Controller
             control={control}
             name="status"
             render={({ field }) => (
               <Select onValueChange={field.onChange} defaultValue={field.value}>
-                <SelectTrigger id="status">
+                <SelectTrigger id="status" className="h-10 text-xs sm:text-sm bg-background">
                   <SelectValue placeholder="Select status" />
                 </SelectTrigger>
                 <SelectContent>
                   {STATUSES.map((s) => (
-                    <SelectItem key={s} value={s}>
+                    <SelectItem key={s} value={s} className="text-xs sm:text-sm">
                       {s}
                     </SelectItem>
                   ))}
@@ -198,84 +204,109 @@ export function ApplicationForm({ roles, companies, initialData }: ApplicationFo
         </div>
 
         {/* Applied Date */}
-        <div className="space-y-2">
-          <Label htmlFor="applied_date">Date Applied</Label>
-          <Input id="applied_date" type="date" {...register("applied_date")} />
+        <div className="space-y-1.5">
+          <Label htmlFor="applied_date" className="text-xs font-medium text-foreground">
+            Date Applied
+          </Label>
+          <Input
+            id="applied_date"
+            type="date"
+            className="h-10 text-xs sm:text-sm bg-background"
+            {...register("applied_date")}
+          />
         </div>
 
         {/* Contact Person */}
-        <div className="space-y-2">
-          <Label htmlFor="contact_person">Contact Person</Label>
+        <div className="space-y-1.5">
+          <Label htmlFor="contact_person" className="text-xs font-medium text-foreground">
+            Recruiter / Contact Name
+          </Label>
           <Input
             id="contact_person"
-            placeholder="e.g. Jane Smith"
+            placeholder="e.g. Sarah Jenkins"
+            className="h-10 text-xs sm:text-sm bg-background"
             {...register("contact_person")}
           />
         </div>
 
         {/* Contact Info */}
-        <div className="space-y-2">
-          <Label htmlFor="contact_info">Contact Info</Label>
+        <div className="space-y-1.5">
+          <Label htmlFor="contact_info" className="text-xs font-medium text-foreground">
+            Contact Email / Phone
+          </Label>
           <Input
             id="contact_info"
-            placeholder="e.g. jane@company.com"
+            placeholder="e.g. sarah.recruiter@company.com"
+            className="h-10 text-xs sm:text-sm bg-background"
             {...register("contact_info")}
           />
         </div>
 
         {/* Reply Received */}
-        <div className="space-y-2">
-          <Label htmlFor="reply_received">Reply Received</Label>
-          <div className="flex items-center gap-2 h-9">
-            <input
-              type="checkbox"
-              id="reply_received"
-              className="h-4 w-4 rounded border-border"
-              {...register("reply_received")}
+        <div className="sm:col-span-2 space-y-3 pt-2">
+          <div className="flex items-center gap-2">
+            <Controller
+              control={control}
+              name="reply_received"
+              render={({ field }) => (
+                <Checkbox
+                  id="reply_received"
+                  checked={field.value}
+                  onCheckedChange={field.onChange}
+                />
+              )}
             />
-            <Label htmlFor="reply_received" className="text-sm font-normal text-muted-foreground">
-              Got a response from the company
+            <Label htmlFor="reply_received" className="text-xs text-foreground cursor-pointer">
+              Company has sent a response / reply
             </Label>
           </div>
-        </div>
 
-        {/* Last Reply Date */}
-        <div className="space-y-2">
-          <Label htmlFor="last_reply_date">Last Reply Date</Label>
-          <Input
-            id="last_reply_date"
-            type="date"
-            {...register("last_reply_date")}
-          />
+          {replyReceived && (
+            <div className="space-y-1.5 animate-in fade-in duration-150">
+              <Label htmlFor="last_reply_date" className="text-xs font-medium text-foreground">
+                Date of Response
+              </Label>
+              <Input
+                id="last_reply_date"
+                type="date"
+                className="h-10 text-xs sm:text-sm bg-background sm:w-1/2"
+                {...register("last_reply_date")}
+              />
+            </div>
+          )}
         </div>
       </div>
 
       {/* Notes */}
-      <div className="space-y-2">
-        <Label htmlFor="notes">Notes</Label>
+      <div className="space-y-1.5 pt-2">
+        <Label htmlFor="notes" className="text-xs font-medium text-foreground">
+          Application Notes & Preparation
+        </Label>
         <Textarea
           id="notes"
-          placeholder="Any initial thoughts, recruiter names, or interview prep?"
-          className="resize-none"
+          placeholder="Initial recruiter impressions, interview question prep, custom resume version notes…"
+          className="resize-none text-xs sm:text-sm bg-background"
+          rows={3}
           {...register("notes")}
         />
       </div>
 
-      <div className="flex justify-end gap-4">
+      <div className="flex justify-end gap-3 pt-4 border-t border-border/60">
         <Button
           type="button"
           variant="outline"
           onClick={() => router.back()}
           disabled={isSubmitting}
+          className="text-xs h-9"
         >
           Cancel
         </Button>
-        <Button type="submit" disabled={isSubmitting}>
+        <Button type="submit" disabled={isSubmitting} className="text-xs h-9">
           {isSubmitting
-            ? "Saving..."
+            ? "Saving…"
             : initialData
             ? "Update Application"
-            : "Start Tracking"}
+            : "Save & Track"}
         </Button>
       </div>
     </form>

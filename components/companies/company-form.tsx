@@ -30,7 +30,7 @@ const formSchema = z.object({
 type CompanyFormValues = z.infer<typeof formSchema>;
 
 interface CompanyFormProps {
-  initialData?: Company; 
+  initialData?: Company;
 }
 
 export function CompanyForm({ initialData }: CompanyFormProps) {
@@ -43,27 +43,29 @@ export function CompanyForm({ initialData }: CompanyFormProps) {
     formState: { errors },
   } = useForm<CompanyFormValues>({
     resolver: zodResolver(formSchema),
-    defaultValues: initialData ? {
-      name: initialData.name,
-      location: initialData.location || "",
-      website: initialData.website || "",
-      career_page_url: initialData.career_page_url || "",
-      contact_page_url: initialData.contact_page_url || "",
-      recruiter_name: initialData.recruiter_name || "",
-      hr_email: initialData.hr_email || "",
-      other_emails: initialData.other_emails || "",
-      notes: initialData.notes || "",
-    } : {
-      name: "",
-      location: "",
-      website: "",
-      career_page_url: "",
-      contact_page_url: "",
-      recruiter_name: "",
-      hr_email: "",
-      other_emails: "",
-      notes: "",
-    },
+    defaultValues: initialData
+      ? {
+          name: initialData.name,
+          location: initialData.location || "",
+          website: initialData.website || "",
+          career_page_url: initialData.career_page_url || "",
+          contact_page_url: initialData.contact_page_url || "",
+          recruiter_name: initialData.recruiter_name || "",
+          hr_email: initialData.hr_email || "",
+          other_emails: initialData.other_emails || "",
+          notes: initialData.notes || "",
+        }
+      : {
+          name: "",
+          location: "",
+          website: "",
+          career_page_url: "",
+          contact_page_url: "",
+          recruiter_name: "",
+          hr_email: "",
+          other_emails: "",
+          notes: "",
+        },
   });
 
   async function onSubmit(values: CompanyFormValues) {
@@ -84,12 +86,12 @@ export function CompanyForm({ initialData }: CompanyFormProps) {
       if (initialData) {
         await updateCompany(initialData.id, payload);
         toast.success("Company updated", {
-          description: `${values.name} has been successfully updated.`,
+          description: `${values.name} has been updated.`,
         });
       } else {
         await createCompany(payload);
         toast.success("Company added", {
-          description: `${values.name} has been successfully added.`,
+          description: `${values.name} has been added.`,
         });
       }
 
@@ -106,94 +108,177 @@ export function CompanyForm({ initialData }: CompanyFormProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
-      
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
       {/* --- Basic Info --- */}
-      <div className="space-y-4">
-        <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wider">Basic Info</h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="space-y-2">
-            <Label htmlFor="name">Company Name *</Label>
-            <Input id="name" placeholder="e.g. Acme Corp" {...register("name")} />
-            {errors.name && <p className="text-sm font-medium text-destructive">{errors.name.message}</p>}
+      <div className="space-y-3">
+        <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+          Company Information
+        </h3>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="space-y-1.5">
+            <Label htmlFor="name" className="text-xs font-medium text-foreground">
+              Company Name *
+            </Label>
+            <Input
+              id="name"
+              placeholder="e.g. Stripe, OpenAI, Acme Corp"
+              className="h-10 text-xs sm:text-sm bg-background"
+              {...register("name")}
+            />
+            {errors.name && (
+              <p className="text-xs font-medium text-destructive">{errors.name.message}</p>
+            )}
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="location">Location</Label>
-            <Input id="location" placeholder="e.g. Remote, San Francisco" {...register("location")} />
+          <div className="space-y-1.5">
+            <Label htmlFor="location" className="text-xs font-medium text-foreground">
+              Location
+            </Label>
+            <Input
+              id="location"
+              placeholder="e.g. Remote, San Francisco, CA"
+              className="h-10 text-xs sm:text-sm bg-background"
+              {...register("location")}
+            />
           </div>
         </div>
       </div>
 
-      <Separator />
+      <Separator className="border-border/60" />
 
       {/* --- Web Links --- */}
-      <div className="space-y-4">
-        <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wider">Web Links</h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="space-y-2">
-            <Label htmlFor="website">Main Website</Label>
-            <Input id="website" placeholder="https://acmecorp.com" type="url" {...register("website")} />
-            {errors.website && <p className="text-sm font-medium text-destructive">{errors.website.message}</p>}
+      <div className="space-y-3">
+        <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+          Web Portals & Careers
+        </h3>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="space-y-1.5">
+            <Label htmlFor="website" className="text-xs font-medium text-foreground">
+              Main Website
+            </Label>
+            <Input
+              id="website"
+              placeholder="https://company.com"
+              type="url"
+              className="h-10 text-xs sm:text-sm bg-background"
+              {...register("website")}
+            />
+            {errors.website && (
+              <p className="text-xs font-medium text-destructive">{errors.website.message}</p>
+            )}
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="career_page_url">Career Page URL</Label>
-            <Input id="career_page_url" placeholder="https://acmecorp.com/careers" type="url" {...register("career_page_url")} />
-            {errors.career_page_url && <p className="text-sm font-medium text-destructive">{errors.career_page_url.message}</p>}
+          <div className="space-y-1.5">
+            <Label htmlFor="career_page_url" className="text-xs font-medium text-foreground">
+              Careers Page URL
+            </Label>
+            <Input
+              id="career_page_url"
+              placeholder="https://company.com/careers"
+              type="url"
+              className="h-10 text-xs sm:text-sm bg-background"
+              {...register("career_page_url")}
+            />
+            {errors.career_page_url && (
+              <p className="text-xs font-medium text-destructive">{errors.career_page_url.message}</p>
+            )}
           </div>
-          <div className="space-y-2 md:col-span-2">
-            <Label htmlFor="contact_page_url">Contact Page URL</Label>
-            <Input id="contact_page_url" placeholder="https://acmecorp.com/contact" type="url" {...register("contact_page_url")} />
-            {errors.contact_page_url && <p className="text-sm font-medium text-destructive">{errors.contact_page_url.message}</p>}
+          <div className="space-y-1.5 md:col-span-2">
+            <Label htmlFor="contact_page_url" className="text-xs font-medium text-foreground">
+              Contact Page URL
+            </Label>
+            <Input
+              id="contact_page_url"
+              placeholder="https://company.com/contact"
+              type="url"
+              className="h-10 text-xs sm:text-sm bg-background"
+              {...register("contact_page_url")}
+            />
+            {errors.contact_page_url && (
+              <p className="text-xs font-medium text-destructive">{errors.contact_page_url.message}</p>
+            )}
           </div>
         </div>
       </div>
 
-      <Separator />
+      <Separator className="border-border/60" />
 
       {/* --- Contact Info --- */}
-      <div className="space-y-4">
-        <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wider">Contact Details</h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="space-y-2">
-            <Label htmlFor="recruiter_name">Recruiter Name</Label>
-            <Input id="recruiter_name" placeholder="e.g. Jane Doe" {...register("recruiter_name")} />
+      <div className="space-y-3">
+        <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+          Recruiter & Contact Details
+        </h3>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="space-y-1.5">
+            <Label htmlFor="recruiter_name" className="text-xs font-medium text-foreground">
+              Recruiter / Contact Name
+            </Label>
+            <Input
+              id="recruiter_name"
+              placeholder="e.g. Jane Doe"
+              className="h-10 text-xs sm:text-sm bg-background"
+              {...register("recruiter_name")}
+            />
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="hr_email">HR / Recruiter Email</Label>
-            <Input id="hr_email" placeholder="jane.doe@acmecorp.com" type="email" {...register("hr_email")} />
-            {errors.hr_email && <p className="text-sm font-medium text-destructive">{errors.hr_email.message}</p>}
+          <div className="space-y-1.5">
+            <Label htmlFor="hr_email" className="text-xs font-medium text-foreground">
+              HR / Recruiter Email
+            </Label>
+            <Input
+              id="hr_email"
+              placeholder="recruiting@company.com"
+              type="email"
+              className="h-10 text-xs sm:text-sm bg-background"
+              {...register("hr_email")}
+            />
+            {errors.hr_email && (
+              <p className="text-xs font-medium text-destructive">{errors.hr_email.message}</p>
+            )}
           </div>
-          <div className="space-y-2 md:col-span-2">
-            <Label htmlFor="other_emails">Other Emails</Label>
-            <Input id="other_emails" placeholder="Comma separated, e.g. jobs@acmecorp.com, info@acmecorp.com" {...register("other_emails")} />
+          <div className="space-y-1.5 md:col-span-2">
+            <Label htmlFor="other_emails" className="text-xs font-medium text-foreground">
+              Additional Contact Emails
+            </Label>
+            <Input
+              id="other_emails"
+              placeholder="Comma separated, e.g. talent@company.com, engineering@company.com"
+              className="h-10 text-xs sm:text-sm bg-background"
+              {...register("other_emails")}
+            />
           </div>
         </div>
       </div>
 
-      <Separator />
+      <Separator className="border-border/60" />
 
       {/* --- Notes --- */}
-      <div className="space-y-2">
-        <Label htmlFor="notes">Notes</Label>
-        <Textarea 
-          id="notes" 
-          placeholder="Any initial thoughts, culture notes, or connections at this company?" 
-          className="resize-none min-h-[100px]" 
-          {...register("notes")} 
+      <div className="space-y-1.5">
+        <Label htmlFor="notes" className="text-xs font-medium text-foreground">
+          Notes & Insights
+        </Label>
+        <Textarea
+          id="notes"
+          placeholder="Culture details, referral contacts, interview style notes, compensation range…"
+          className="resize-none text-xs sm:text-sm bg-background"
+          rows={3}
+          {...register("notes")}
         />
       </div>
 
-      <div className="flex justify-end gap-4 pt-2">
+      <div className="flex justify-end gap-3 pt-4 border-t border-border/60">
         <Button
           type="button"
           variant="outline"
           onClick={() => router.back()}
           disabled={isSubmitting}
+          className="text-xs h-9"
         >
           Cancel
         </Button>
-        <Button type="submit" disabled={isSubmitting}>
-          {isSubmitting ? "Saving..." : initialData ? "Update Company" : "Save Company"}
+        <Button type="submit" disabled={isSubmitting} className="text-xs h-9">
+          {isSubmitting
+            ? "Saving…"
+            : initialData
+            ? "Update Company"
+            : "Save Company"}
         </Button>
       </div>
     </form>

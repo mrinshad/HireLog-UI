@@ -14,7 +14,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { toast } from "sonner";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, FastForward } from "lucide-react";
 
 const STATUSES = [
   "Interested",
@@ -44,9 +44,7 @@ export function UpdateStatusForm({
   // Always allow terminal statuses (Rejected, Ghosted, Withdrawn) from any position.
   const allowedStatuses = STATUSES.filter((s, i) => {
     if (s === currentStatus) return false;
-    // Terminal statuses are always reachable
     if (["Rejected", "Ghosted", "Withdrawn"].includes(s)) return true;
-    // Otherwise only forward
     return i > currentIdx;
   });
 
@@ -54,12 +52,11 @@ export function UpdateStatusForm({
   const [notes, setNotes] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // If the current status is terminal, no further updates
   const isTerminal = ["Offer", "Rejected", "Ghosted", "Withdrawn"].includes(
     currentStatus
   );
 
-  if (isTerminal) {
+  if (isTerminal || allowedStatuses.length === 0) {
     return null;
   }
 
@@ -91,22 +88,24 @@ export function UpdateStatusForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4 border-t pt-6">
-      <h3 className="font-semibold text-base flex items-center gap-2">
-        <ArrowRight className="h-4 w-4" />
-        Advance Status
-      </h3>
+    <form onSubmit={handleSubmit} className="space-y-4 border-t border-border/60 pt-5">
+      <div className="flex items-center justify-between">
+        <h3 className="font-semibold text-sm text-foreground flex items-center gap-1.5">
+          <FastForward className="h-4 w-4 text-primary" />
+          Advance Pipeline Stage
+        </h3>
+      </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="space-y-2">
-          <Label>Next Status</Label>
+        <div className="space-y-1.5">
+          <Label className="text-xs text-muted-foreground">Select Next Status *</Label>
           <Select value={status} onValueChange={(val) => { if (val) setStatus(val); }}>
-            <SelectTrigger>
-              <SelectValue placeholder="Select next status" />
+            <SelectTrigger className="h-9 text-xs bg-background">
+              <SelectValue placeholder="Choose next stage…" />
             </SelectTrigger>
             <SelectContent>
               {allowedStatuses.map((s) => (
-                <SelectItem key={s} value={s}>
+                <SelectItem key={s} value={s} className="text-xs">
                   {s}
                 </SelectItem>
               ))}
@@ -114,21 +113,29 @@ export function UpdateStatusForm({
           </Select>
         </div>
 
-        <div className="space-y-2">
-          <Label>Notes (Optional)</Label>
+        <div className="space-y-1.5">
+          <Label className="text-xs text-muted-foreground">Transition Note (Optional)</Label>
           <Textarea
-            placeholder="e.g. Scheduled for Tuesday…"
+            placeholder="e.g. Cleared screen, round 1 set for next Monday…"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            className="resize-none"
-            rows={2}
+            className="resize-none text-xs bg-background"
+            rows={1}
           />
         </div>
       </div>
 
-      <Button type="submit" disabled={isSubmitting || !status} className="w-full sm:w-auto">
-        {isSubmitting ? "Updating…" : "Update Status"}
-      </Button>
+      <div className="flex justify-end pt-1">
+        <Button
+          type="submit"
+          disabled={isSubmitting || !status}
+          size="sm"
+          className="text-xs h-8 gap-1.5"
+        >
+          {isSubmitting ? "Updating…" : "Confirm Advance Stage"}
+          <ArrowRight className="h-3.5 w-3.5" />
+        </Button>
+      </div>
     </form>
   );
 }

@@ -18,9 +18,16 @@ export default async function CommunicationsPage({ searchParams }: PageProps) {
   ]);
 
   return (
-    <main className="container mx-auto py-10 max-w-6xl">
-      <div className="flex justify-between items-center mb-8">
-        <h1 className="text-3xl font-bold tracking-tight">Communications</h1>
+    <div className="space-y-6 w-full">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-border/60">
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+            Communications Log
+          </h1>
+          <p className="text-sm text-muted-foreground mt-1">
+            Review all inbound and outbound recruiting emails, interviews, and call notes.
+          </p>
+        </div>
       </div>
 
       <CommunicationTable
@@ -32,6 +39,6 @@ export default async function CommunicationsPage({ searchParams }: PageProps) {
         offset={offset}
         pageSize={pageSize}
       />
-    </main>
+    </div>
   );
 }

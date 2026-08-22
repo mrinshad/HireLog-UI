@@ -1,22 +1,21 @@
 import { CompanyForm } from "@/components/companies/company-form";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 
 export default function NewCompanyPage() {
   return (
-    <main className="container mx-auto py-10 max-w-2xl">
+    <div className="max-w-3xl mx-auto space-y-6">
       <Breadcrumbs items={[{ label: "Companies", href: "/companies" }, { label: "Add Company" }]} />
-      <Card>
-        <CardHeader>
-          <CardTitle>Add New Company</CardTitle>
-          <CardDescription>
-            Enter the details of the company you want to track.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <CompanyForm />
-        </CardContent>
-      </Card>
-    </main>
+      <div className="rounded-xl border border-border/70 bg-card p-6 sm:p-8 space-y-6 shadow-2xs">
+        <div className="pb-4 border-b border-border/60">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
+            Add New Company
+          </h1>
+          <p className="text-xs sm:text-sm text-muted-foreground mt-1">
+            Record company details, recruiter contact points, and career portals.
+          </p>
+        </div>
+        <CompanyForm />
+      </div>
+    </div>
   );
 }

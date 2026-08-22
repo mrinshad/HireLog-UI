@@ -21,10 +21,20 @@ export default async function CompaniesPage({ searchParams }: CompaniesPageProps
   });
 
   return (
-    <main className="container mx-auto py-10 max-w-6xl">
-      <div className="flex justify-between items-center mb-8">
-        <h1 className="text-3xl font-bold tracking-tight">Companies</h1>
-        <Link href="/companies/new" className={buttonVariants({ variant: "default" })}>
+    <div className="space-y-6 w-full">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-border/60">
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+            Companies Directory
+          </h1>
+          <p className="text-sm text-muted-foreground mt-1">
+            Browse and manage target companies, recruiter contacts, and career links.
+          </p>
+        </div>
+        <Link
+          href="/companies/new"
+          className={buttonVariants({ variant: "default", size: "sm", className: "h-9 font-medium shrink-0" })}
+        >
           Add Company
         </Link>
       </div>
@@ -35,6 +45,6 @@ export default async function CompaniesPage({ searchParams }: CompaniesPageProps
         offset={offset}
         pageSize={pageSize}
       />
-    </main>
+    </div>
   );
 }

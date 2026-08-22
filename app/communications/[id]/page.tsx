@@ -1,12 +1,12 @@
 import { notFound } from "next/navigation";
 import { getAllCommunications, getApplications, getRoles, getCompanies } from "@/lib/api";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import Link from "next/link";
-import { Calendar, Eye, MessageSquare } from "lucide-react";
+import { ArrowRight, Calendar, ExternalLink, Mail, MessageSquare, Send } from "lucide-react";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
+import { cn } from "@/lib/utils";
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -31,78 +31,80 @@ export default async function CommunicationDetailPage({ params }: PageProps) {
   const company = role ? companies.find((c) => c.id === role.company_id) : null;
 
   return (
-    <main className="container mx-auto py-10 max-w-3xl">
-      <div className="mb-8">
-        <Breadcrumbs items={[{ label: "Communications", href: "/communications" }, { label: "Communication Details" }]} />
-        <h1 className="text-3xl font-bold tracking-tight mb-1 flex items-center gap-3">
-          <MessageSquare className="h-7 w-7 text-primary" />
-          Communication Details
-        </h1>
+    <div className="max-w-3xl mx-auto space-y-6">
+      <Breadcrumbs
+        items={[
+          { label: "Communications", href: "/communications" },
+          { label: comm.subject || "Message Details" },
+        ]}
+      />
+
+      <div className="rounded-xl border border-border/70 bg-card p-6 sm:p-8 space-y-6 shadow-2xs">
+        {/* Header */}
+        <div className="space-y-3 pb-5 border-b border-border/60">
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge variant={comm.direction === "Sent" ? "default" : "secondary"}>
+              {comm.direction}
+            </Badge>
+            <Badge variant="outline">{comm.type}</Badge>
+            <span className="text-xs text-muted-foreground flex items-center gap-1 ml-auto">
+              <Calendar className="h-3.5 w-3.5" />
+              {new Date(comm.communication_date).toLocaleDateString("en-US", {
+                weekday: "short",
+                year: "numeric",
+                month: "short",
+                day: "numeric",
+              })}
+            </span>
+          </div>
+
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
+            {comm.subject || `${comm.direction} ${comm.type}`}
+          </h1>
+
+          {/* Related Application Info */}
+          {app && (
+            <div className="flex items-center justify-between p-3.5 rounded-lg bg-muted/30 border border-border/50 text-xs">
+              <div className="space-y-0.5">
+                <span className="text-muted-foreground block">Linked Application</span>
+                <span className="font-semibold text-foreground text-sm">
+                  {company?.name || "Company"} — {role?.title || "Role"}
+                </span>
+              </div>
+              <Link
+                href={`/applications/${app.id}`}
+                className={cn(buttonVariants({ variant: "outline", size: "xs" }), "text-xs gap-1")}
+              >
+                View Application <ArrowRight className="h-3 w-3" />
+              </Link>
+            </div>
+          )}
+        </div>
+
+        {/* Content Body */}
+        <div className="space-y-2">
+          <h2 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+            Interaction Content
+          </h2>
+          {comm.content ? (
+            <div className="whitespace-pre-wrap text-sm leading-relaxed p-4 rounded-lg bg-muted/20 border border-border/40 text-foreground">
+              {comm.content}
+            </div>
+          ) : (
+            <p className="text-xs text-muted-foreground italic p-4">No content body was recorded for this interaction.</p>
+          )}
+        </div>
+
+        <div className="pt-4 border-t border-border/60 flex items-center justify-between text-xs text-muted-foreground">
+          <span>Logged on {new Date(comm.created_at).toLocaleString()}</span>
+          <Link
+            href="/communications"
+            className={buttonVariants({ variant: "ghost", size: "sm" })}
+          >
+            Back to Log
+          </Link>
+        </div>
       </div>
-
-      <div className="space-y-6">
-        {/* Meta info */}
-        <Card>
-          <CardContent className="p-6">
-            <div className="flex flex-wrap gap-3 items-center mb-4">
-              <Badge variant={comm.direction === "Sent" ? "default" : "secondary"}>
-                {comm.direction}
-              </Badge>
-              <Badge variant="outline">{comm.type}</Badge>
-              <span className="text-sm text-muted-foreground flex items-center gap-1.5">
-                <Calendar className="h-3.5 w-3.5" />
-                {new Date(comm.communication_date).toLocaleDateString("en-US", {
-                  year: "numeric",
-                  month: "long",
-                  day: "numeric",
-                })}
-              </span>
-            </div>
-
-            {/* Application context */}
-            <div className="flex items-center gap-2 text-sm text-muted-foreground bg-muted/50 p-3 rounded-md">
-              <span>
-                <span className="font-medium text-foreground">{company?.name || "Unknown"}</span>
-                {" — "}
-                {role?.title || "Unknown Role"}
-              </span>
-              {app && (
-                <Link
-                  href={`/applications/${app.id}`}
-                  className={buttonVariants({ variant: "ghost", size: "icon", className: "h-7 w-7 ml-auto" })}
-                  title="View application"
-                >
-                  <Eye className="h-3.5 w-3.5" />
-                </Link>
-              )}
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Content */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg">
-              {comm.subject || "No Subject"}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            {comm.content ? (
-              <p className="text-sm whitespace-pre-wrap leading-relaxed">
-                {comm.content}
-              </p>
-            ) : (
-              <p className="text-sm text-muted-foreground">No content recorded.</p>
-            )}
-
-            <Separator className="my-4" />
-
-            <div className="text-xs text-muted-foreground">
-              Created {new Date(comm.created_at).toLocaleString()}
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-    </main>
+    </div>
   );
 }
